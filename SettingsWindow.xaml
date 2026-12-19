@@ -1280,8 +1280,14 @@
                                         <TextBlock Style="{StaticResource SubLabelStyle}"
                                                    Text="Uygulama açılışında yeni sürüm varsa sistem tepsisinde bildirir." />
                                     </StackPanel>
-                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
-                                                  IsChecked="{Binding AutoCheckUpdates, Mode=TwoWay}" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource SubtleButtonStyle}"
+                                                Margin="0,0,12,0"
+                                                Content="Güncelleme Denetle"
+                                                Click="JumpToUpdateCheck_Click" />
+                                        <ToggleButton Style="{StaticResource ToggleSwitchStyle}"
+                                                      IsChecked="{Binding AutoCheckUpdates, Mode=TwoWay}" />
+                                    </StackPanel>
                                 </Grid>
                             </StackPanel>
                         </Border>
@@ -1346,57 +1352,117 @@
                         </StackPanel.RenderTransform>
                         <TextBlock Text="Hakkında &amp; Güncellemeler" Style="{StaticResource SectionTitleStyle}" />
                         <TextBlock Style="{StaticResource SectionHintStyle}"
-                                   Text="Spotlight sürüm bilgisi, GitHub deposu ve uygulama güncellemeleri." />
+                                   Text="Spotlight sürüm bilgisi, kısayol rehberi, GitHub deposu ve uygulama güncellemeleri." />
 
+                        <!-- Kart 1: Uygulama Kimliği (Hero) -->
                         <Border Style="{StaticResource CardStyle}"
-                                Tag="hakkında sürüm versiyon github depo güncelleme denetle indir kur">
-                            <StackPanel>
-                                <Grid Margin="0,0,0,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="160" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="Mevcut sürüm" Style="{StaticResource LabelStyle}" />
-                                    <TextBlock x:Name="CurrentVersionText"
-                                               Grid.Column="1"
-                                               FontSize="13"
-                                               FontWeight="SemiBold"
-                                               VerticalAlignment="Center"
-                                               Foreground="{DynamicResource AccentBrush}"
-                                               Text="v1.1.0" />
-                                </Grid>
+                                Tag="hakkında sürüm versiyon spotlight hakkında bilgi lisans net10 wpf">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
 
-                                <Grid Margin="0,0,0,14">
+                                <Border Grid.Column="0"
+                                        Width="64" Height="64"
+                                        CornerRadius="14"
+                                        Margin="0,0,16,0"
+                                        VerticalAlignment="Top"
+                                        Background="{DynamicResource HoverBrush}"
+                                        BorderBrush="{DynamicResource BorderBrushSoft}"
+                                        BorderThickness="1">
+                                    <Image Source="pack://application:,,,/Resources/spotlight.ico"
+                                           Width="44" Height="44"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Border>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Spotlight"
+                                                   FontSize="20"
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        <Border CornerRadius="6"
+                                                Padding="8,2"
+                                                Margin="10,0,0,0"
+                                                VerticalAlignment="Center"
+                                                Background="{DynamicResource AccentBrush}">
+                                            <TextBlock x:Name="CurrentVersionText"
+                                                       FontSize="11.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource OnAccentBrush}"
+                                                       Text="v1.1.0" />
+                                        </Border>
+                                    </StackPanel>
+
+                                    <TextBlock Style="{StaticResource SubLabelStyle}"
+                                               Margin="0,5,0,10"
+                                               Text="Windows için hızlı NTFS dosya, uygulama, hesap makinesi ve akıllı başlatıcı." />
+
+                                    <WrapPanel Orientation="Horizontal">
+                                        <Border CornerRadius="6" Padding="8,3" Margin="0,0,6,4" Background="{DynamicResource HoverBrush}">
+                                            <TextBlock Text=".NET 10 LTS" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        </Border>
+                                        <Border CornerRadius="6" Padding="8,3" Margin="0,0,6,4" Background="{DynamicResource HoverBrush}">
+                                            <TextBlock Text="Windows x64" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        </Border>
+                                        <Border CornerRadius="6" Padding="8,3" Margin="0,0,6,4" Background="{DynamicResource HoverBrush}">
+                                            <TextBlock Text="WPF + NTFS MFT" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        </Border>
+                                        <Border CornerRadius="6" Padding="8,3" Margin="0,0,0,4" Background="{DynamicResource HoverBrush}">
+                                            <TextBlock Text="MIT Lisansı" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        </Border>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Kart 2: Güncellemeler (Manuel & Otomatik) -->
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="güncelleme denetle indir kur sürüm notları otomatik update github releases">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="160" />
                                         <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="GitHub deposu" Style="{StaticResource LabelStyle}" />
-                                    <TextBlock Grid.Column="1"
-                                               FontSize="12.5"
-                                               VerticalAlignment="Center"
-                                               Foreground="{DynamicResource TextSecondaryBrush}"
-                                               Text="{Binding GitHubRepo}" />
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Uygulama Güncellemeleri" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="GitHub Releases üzerinden yeni sürümleri manuel olarak veya başlangıçta otomatik denetleyin." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1"
+                                                  Style="{StaticResource ToggleSwitchStyle}"
+                                                  ToolTip="Başlangıçta güncellemeleri otomatik denetle"
+                                                  AutomationProperties.Name="Başlangıçta güncellemeleri denetle"
+                                                  IsChecked="{Binding AutoCheckUpdates, Mode=TwoWay}" />
                                 </Grid>
 
                                 <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
                                     <Button x:Name="CheckUpdatesButton"
                                             Style="{StaticResource AccentButtonStyle}"
                                             Padding="18,8"
-                                            Margin="0,0,8,0"
+                                            Margin="0,0,8,6"
                                             Content="Güncelleme Denetle"
                                             Click="CheckUpdates_Click" />
                                     <Button x:Name="DownloadUpdateButton"
                                             Style="{StaticResource SubtleButtonStyle}"
+                                            Margin="0,0,8,6"
                                             Content="İndir ve Kur"
                                             IsEnabled="False"
                                             Visibility="Collapsed"
                                             Click="DownloadUpdate_Click" />
+                                    <Button x:Name="OpenReleasesButton"
+                                            Style="{StaticResource SubtleButtonStyle}"
+                                            Margin="0,0,0,6"
+                                            Content="GitHub Sürümleri"
+                                            Click="OpenGitHubReleases_Click" />
                                 </WrapPanel>
 
                                 <TextBlock x:Name="UpdateStatusText"
                                            Style="{StaticResource SubLabelStyle}"
-                                           Text="Son sürümü denetlemek için düğmeye tıklayın." />
+                                           Text="Son sürümü denetlemek için 'Güncelleme Denetle' düğmesine tıklayın." />
 
                                 <ProgressBar x:Name="UpdateProgressBar"
                                              Height="4"
@@ -1422,6 +1488,146 @@
                                                    TextWrapping="Wrap"
                                                    Foreground="{DynamicResource TextSecondaryBrush}" />
                                     </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Kart 3: Hızlı Kısayol Rehberi -->
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="kısayol rehber ipucu kullanım cb w sn content tab alt+p">
+                            <StackPanel>
+                                <TextBlock Text="Hızlı Kısayol Rehberi" Style="{StaticResource LabelStyle}" Margin="0,0,0,10" />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Alt + Space" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="Spotlight arama çubuğunu aç / kapat" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Alt + Shift + V  /  cb " FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="Pano geçmişinde ara ve yapıştır" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="w " FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="Açık uygulama pencereleri arasında geçiş yap" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="sn " FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="Metin parçacıklarını (snippets) ara ve kopyala" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="content: / icerik:" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Text="Metin ve kod dosyalarının içeriğinde ara" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Alt + P" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock Grid.Row="5" Grid.Column="1" Text="Quick Look önizleme bölmesini aç / kapat" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="C:\  +  Tab" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock Grid.Row="6" Grid.Column="1" Text="Klasör gezgini ve yol otomatik tamamlama" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Kart 4: Bağlantılar, Lisans & Destek -->
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="github depo bağlantı lisans destek hata bildir öneri telif">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="GitHub deposu" Style="{StaticResource LabelStyle}" />
+                                    <TextBlock Grid.Column="1"
+                                               FontSize="12.5"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               Text="{Binding GitHubRepo}" />
+                                </Grid>
+
+                                <WrapPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <Button Style="{StaticResource SubtleButtonStyle}"
+                                            Margin="0,0,8,6"
+                                            Content="GitHub Deposu"
+                                            Click="OpenGitHubRepo_Click" />
+                                    <Button Style="{StaticResource SubtleButtonStyle}"
+                                            Margin="0,0,8,6"
+                                            Content="Sürüm Notları"
+                                            Click="OpenGitHubReleases_Click" />
+                                    <Button Style="{StaticResource SubtleButtonStyle}"
+                                            Margin="0,0,0,6"
+                                            Content="Hata Bildir / Öneri"
+                                            Click="OpenGitHubIssues_Click" />
+                                </WrapPanel>
+
+                                <TextBlock Style="{StaticResource SubLabelStyle}"
+                                           Text="Copyright © 2026 Spotlight · MIT Lisansı altında açık kaynak olarak sunulmaktadır." />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Kart 5: Lisans Bilgileri -->
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="lisans mit telif copyright açık kaynak license spdx">
+                            <StackPanel>
+                                <TextBlock Text="Lisans Bilgileri" Style="{StaticResource LabelStyle}" Margin="0,0,0,10" />
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Lisans türü" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="MIT License (SPDX: MIT)" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" Foreground="{DynamicResource TextPrimaryBrush}" />
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Telif hakkı" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="Copyright © 2026 Spotlight" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                </Grid>
+
+                                <TextBlock Style="{StaticResource SubLabelStyle}"
+                                           Margin="0,0,0,12"
+                                           Text="Ticari kullanım, değiştirme, dağıtım ve özel kullanım serbesttir. Telif ve lisans bildirimi tüm kopyalarda korunmalıdır; yazılım herhangi bir garanti olmaksızın &quot;olduğu gibi&quot; sunulur." />
+
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button x:Name="ToggleLicenseTextButton"
+                                            Style="{StaticResource SubtleButtonStyle}"
+                                            Margin="0,0,8,6"
+                                            Content="Tam Lisans Metnini Göster"
+                                            Click="ToggleLicenseText_Click" />
+                                    <Button Style="{StaticResource SubtleButtonStyle}"
+                                            Margin="0,0,0,6"
+                                            Content="GitHub'da LICENSE"
+                                            Click="OpenGitHubLicense_Click" />
+                                </WrapPanel>
+
+                                <Border x:Name="LicenseTextContainer"
+                                        CornerRadius="8"
+                                        Padding="12,10"
+                                        Margin="0,10,0,0"
+                                        Background="{DynamicResource HoverBrush}"
+                                        Visibility="Collapsed">
+                                    <TextBox x:Name="LicenseFullTextBox"
+                                             IsReadOnly="True"
+                                             BorderThickness="0"
+                                             Background="Transparent"
+                                             FontFamily="Consolas, Segoe UI"
+                                             FontSize="11.5"
+                                             TextWrapping="Wrap"
+                                             Foreground="{DynamicResource TextSecondaryBrush}"
+                                             AutomationProperties.Name="Tam MIT Lisans Metni" />
                                 </Border>
                             </StackPanel>
                         </Border>

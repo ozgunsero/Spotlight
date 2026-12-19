@@ -66,6 +66,7 @@ public partial class SettingsWindow : Window
 
         SettingsPathText.Text = AppSettings.FilePath;
         CurrentVersionText.Text = $"v{UpdateService.GetCurrentVersion()}";
+        LicenseFullTextBox.Text = MitLicenseText;
         SnippetsEditorBox.Text = SnippetService.Instance.FormatToEditorText();
         SyncLanguageComboBox();
         BuildDriveCheckboxes();
@@ -968,6 +969,75 @@ public partial class SettingsWindow : Window
                 BackupStatusText.Text = "İçe aktarma başarısız: " + ex.Message;
                 BackupStatusText.Visibility = Visibility.Visible;
             }
+        }
+    }
+
+    private const string MitLicenseText = """
+        MIT License
+
+        Copyright (c) 2026 Spotlight
+
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the "Software"), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.
+        """;
+
+    private void ToggleLicenseText_Click(object sender, RoutedEventArgs e)
+    {
+        bool show = LicenseTextContainer.Visibility != Visibility.Visible;
+        LicenseTextContainer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        ToggleLicenseTextButton.Content = show
+            ? "Tam Lisans Metnini Gizle"
+            : "Tam Lisans Metnini Göster";
+    }
+
+    private void OpenGitHubLicense_Click(object sender, RoutedEventArgs e) =>
+        OpenGitHubPath("/blob/main/LICENSE");
+
+    private void JumpToUpdateCheck_Click(object sender, RoutedEventArgs e)
+    {
+        NavList.SelectedIndex = 5;
+        CheckUpdates_Click(sender, e);
+    }
+
+    private void OpenGitHubRepo_Click(object sender, RoutedEventArgs e) =>
+        OpenGitHubPath(string.Empty);
+
+    private void OpenGitHubReleases_Click(object sender, RoutedEventArgs e) =>
+        OpenGitHubPath("/releases");
+
+    private void OpenGitHubIssues_Click(object sender, RoutedEventArgs e) =>
+        OpenGitHubPath("/issues");
+
+    private void OpenGitHubPath(string suffix)
+    {
+        string repo = string.IsNullOrWhiteSpace(_settings.GitHubRepo)
+            ? "ozgunsero/Spotlight"
+            : _settings.GitHubRepo.Trim().Trim('/');
+        string url = $"https://github.com/{repo}{suffix}";
+
+        try
+        {
+            UnelevatedLauncher.OpenFileOrApp(url);
+        }
+        catch (Exception ex)
+        {
+            if (UpdateStatusText is not null)
+                UpdateStatusText.Text = "Bağlantı açılamadı: " + ex.Message;
         }
     }
 
