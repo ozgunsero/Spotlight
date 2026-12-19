@@ -1,0 +1,36 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <sys:String x:Key="Str_AppTitle">Spotlight</sys:String>
+    <sys:String x:Key="Str_SettingsTitle">Spotlight Ayarları</sys:String>
+
+    <sys:String x:Key="Str_Nav_Appearance">Görünüm</sys:String>
+    <sys:String x:Key="Str_Nav_Search">Arama</sys:String>
+    <sys:String x:Key="Str_Nav_HotKey">Kısayol</sys:String>
+    <sys:String x:Key="Str_Nav_Index">Dizin</sys:String>
+    <sys:String x:Key="Str_Nav_General">Genel</sys:String>
+    <sys:String x:Key="Str_Nav_About">Hakkında</sys:String>
+
+    <sys:String x:Key="Str_CheckUpdates">Güncellemeleri Denetle</sys:String>
+    <sys:String x:Key="Str_DownloadInstall">İndir ve Kur</sys:String>
+    <sys:String x:Key="Str_ExportSettings">Ayarları Dışa Aktar</sys:String>
+    <sys:String x:Key="Str_ImportSettings">Ayarları İçe Aktar</sys:String>
+    <sys:String x:Key="Str_ResetDefaults">Varsayılana Sıfırla</sys:String>
+    <sys:String x:Key="Str_Save">Kaydet</sys:String>
+    <sys:String x:Key="Str_Close">Kapat</sys:String>
+
+    <sys:String x:Key="Str_PreviewToggle">Önizlemeyi Aç / Kapat</sys:String>
+    <sys:String x:Key="Str_CopyPath">Yolu Kopyala</sys:String>
+    <sys:String x:Key="Str_OpenLocation">Dosya Konumunu Aç</sys:String>
+    <sys:String x:Key="Str_RunAsAdmin">Yönetici Olarak Çalıştır</sys:String>
+    <sys:String x:Key="Str_PinItem">Sabitle</sys:String>
+    <sys:String x:Key="Str_UnpinItem">Sabitlemeyi Kaldır</sys:String>
+
+    <sys:String x:Key="Str_LanguageLabel">Dil</sys:String>
+    <sys:String x:Key="Str_UpdateChecking">Güncellemeler denetleniyor…</sys:String>
+    <sys:String x:Key="Str_UpdateUpToDate">Spotlight güncel.</sys:String>
+    <sys:String x:Key="Str_UpdateAvailable">Yeni sürüm mevcut</sys:String>
+    <sys:String x:Key="Str_UpdateError">Güncelleme denetlenemedi</sys:String>
+
+</ResourceDictionary>

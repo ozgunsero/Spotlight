@@ -1,0 +1,1450 @@
+<Window x:Class="Spotlight.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Spotlight"
+        xmlns:models="clr-namespace:Spotlight.Models"
+        xmlns:conv="clr-namespace:Spotlight.Converters"
+        Title="Spotlight Ayarları"
+        Icon="Resources/spotlight.ico"
+        Width="880" Height="640"
+        MinWidth="760" MinHeight="520"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        ResizeMode="CanResize"
+        WindowStartupLocation="CenterScreen"
+        ShowInTaskbar="True"
+        UseLayoutRounding="True"
+        Background="{DynamicResource SurfaceOpaqueBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0"
+                      ResizeBorderThickness="6"
+                      GlassFrameThickness="0"
+                      CornerRadius="0" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <conv:EnumMatchConverter x:Key="EnumMatch" />
+        <conv:RatioToPercentConverter x:Key="RatioToPercent" />
+        <local:PreviewCornerRadiusConverter x:Key="PreviewCornerRadius" />
+        <local:PreviewCompactPaddingConverter x:Key="PreviewCompactPadding" />
+    </Window.Resources>
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="46" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ===================== Başlık çubuğu ===================== -->
+        <Grid Grid.Row="0" x:Name="TitleBar" Background="Transparent"
+              MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0"
+                       Text="&#xE713;"
+                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                       FontSize="15"
+                       Margin="18,0,10,0"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource AccentBrush}" />
+
+            <TextBlock Grid.Column="1"
+                       Text="Spotlight Ayarları"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextPrimaryBrush}" />
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,0,8,0">
+                <Button Style="{StaticResource TitleBarButtonStyle}"
+                        Content="&#xE921;"
+                        ToolTip="Simge durumuna küçült"
+                        AutomationProperties.Name="Simge durumuna küçült"
+                        Click="Minimize_Click" />
+                <Button x:Name="MaximizeButton"
+                        Style="{StaticResource TitleBarButtonStyle}"
+                        Content="&#xE922;"
+                        ToolTip="Ekranı kapla"
+                        AutomationProperties.Name="Ekranı kapla"
+                        Click="Maximize_Click" />
+                <Button Style="{StaticResource CloseButtonStyle}"
+                        ToolTip="Kapat"
+                        AutomationProperties.Name="Kapat"
+                        Click="Close_Click" />
+            </StackPanel>
+        </Grid>
+
+        <!-- ===================== Gövde ===================== -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="206" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Sol menü -->
+            <Border Grid.Column="0" BorderThickness="0,0,1,0"
+                    BorderBrush="{DynamicResource SeparatorBrush}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBox x:Name="SettingsSearchBox"
+                             Grid.Row="0"
+                             Style="{StaticResource SettingsSearchBoxStyle}"
+                             Margin="10,6,10,8"
+                             Tag="Ayarlarda ara..."
+                             AutomationProperties.Name="Ayarlarda ara"
+                             TextChanged="SettingsSearchBox_TextChanged" />
+
+                    <ListBox x:Name="NavList"
+                             Grid.Row="1"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             SelectedIndex="0"
+                             SelectionChanged="NavList_SelectionChanged"
+                             AutomationProperties.Name="Ayar kategorileri"
+                             ItemContainerStyle="{StaticResource NavItemStyle}">
+                        <ListBoxItem>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE790;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                           FontSize="14" Width="24" VerticalAlignment="Center" />
+                                <TextBlock Text="Görünüm" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                           FontSize="14" Width="24" VerticalAlignment="Center" />
+                                <TextBlock Text="Arama" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE765;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                           FontSize="14" Width="24" VerticalAlignment="Center" />
+                                <TextBlock Text="Kısayol" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7EF;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                           FontSize="14" Width="24" VerticalAlignment="Center" />
+                                <TextBlock Text="Yönetici &amp; İndeks" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                           FontSize="14" Width="24" VerticalAlignment="Center" />
+                                <TextBlock Text="Genel" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE946;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                           FontSize="14" Width="24" VerticalAlignment="Center" />
+                                <TextBlock Text="Hakkında" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ListBoxItem>
+                    </ListBox>
+
+                    <Border x:Name="SidebarStatusBadge"
+                            Grid.Row="2"
+                            Style="{StaticResource StatusBadgeStyle}"
+                            Margin="10,6,10,12"
+                            AutomationProperties.LiveSetting="Polite">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse x:Name="SidebarStatusDot"
+                                     Grid.Column="0"
+                                     Width="8" Height="8"
+                                     Margin="0,0,8,0"
+                                     VerticalAlignment="Center"
+                                     Fill="#F59E0B" />
+                            <TextBlock x:Name="SidebarStatusText"
+                                       Grid.Column="1"
+                                       FontSize="11.5"
+                                       FontWeight="Medium"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       Text="Durum kontrol ediliyor…" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Sayfalar -->
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="24,18,24,18">
+                <ScrollViewer.Resources>
+                    <Style TargetType="ScrollBar" BasedOn="{StaticResource SlimScrollBarStyle}" />
+                </ScrollViewer.Resources>
+
+                <StackPanel>
+                    <TextBlock x:Name="NoSettingsMatchText"
+                               Visibility="Collapsed"
+                               Margin="0,28,0,0"
+                               HorizontalAlignment="Center"
+                               FontSize="13.5"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Text="Aramanızla eşleşen ayar bulunamadı." />
+
+                    <!-- ============ GÖRÜNÜM ============ -->
+                    <StackPanel x:Name="PageAppearance">
+                        <StackPanel.RenderTransform>
+                            <TranslateTransform />
+                        </StackPanel.RenderTransform>
+                        <TextBlock Text="Görünüm" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Style="{StaticResource SectionHintStyle}"
+                                   Text="Tema seçimi anında uygulanır — aşağıdaki canlı önizlemeden veya arama barından deneyebilirsiniz." />
+
+                        <!-- Etkileşimli Canlı Önizleme Kartı -->
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="canlı önizleme görünüm tema saydamlık köşe yoğunluk preview">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <TextBlock Text="Canlı önizleme" Style="{StaticResource LabelStyle}" />
+                                    <TextBlock HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextTertiaryBrush}"
+                                               Text="Anlık güncellenir" />
+                                </Grid>
+
+                                <!-- Saydamlık farkını gösteren arka plan çerçevesi -->
+                                <Border CornerRadius="10" Padding="14"
+                                        BorderBrush="{DynamicResource SeparatorBrush}"
+                                        BorderThickness="1">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#223B82F6" Offset="0" />
+                                            <GradientStop Color="#14A855F7" Offset="0.5" />
+                                            <GradientStop Color="#2206B6D4" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+
+                                    <Border Background="{DynamicResource SurfaceBrush}"
+                                            BorderBrush="{DynamicResource BorderBrushSoft}"
+                                            BorderThickness="1"
+                                            CornerRadius="{Binding CornerRadius, Converter={StaticResource PreviewCornerRadius}}"
+                                            Padding="12,10">
+                                        <StackPanel>
+                                            <!-- Önizleme arama satırı -->
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0"
+                                                           Text="&#xE721;"
+                                                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                           FontSize="14"
+                                                           Margin="2,0,10,0"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource AccentBrush}" />
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Placeholder}"
+                                                           FontSize="14"
+                                                           FontWeight="Light"
+                                                           VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </Grid>
+
+                                            <Border Style="{StaticResource SectionDividerStyle}" Margin="0,8,0,6" />
+
+                                            <!-- Örnek seçili sonuç -->
+                                            <Border CornerRadius="6"
+                                                    Background="{DynamicResource SelectionBrush}"
+                                                    Padding="{Binding CompactRows, Converter={StaticResource PreviewCompactPadding}}"
+                                                    Margin="0,0,0,2">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Grid.Column="0"
+                                                            Width="22" Height="22"
+                                                            CornerRadius="5"
+                                                            Margin="0,0,9,0"
+                                                            Background="{DynamicResource AccentBrush}"
+                                                            Visibility="{Binding ShowIcons, Converter={StaticResource BoolToVis}}">
+                                                        <TextBlock Text="&#xE8A5;"
+                                                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                                   FontSize="12"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"
+                                                                   Foreground="{DynamicResource OnAccentBrush}" />
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                        <TextBlock Text="Spotlight_Rapor.pdf"
+                                                                   FontSize="12.5"
+                                                                   FontWeight="Medium"
+                                                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                        <TextBlock Text="C:\Users\Belgeler\Raporlar"
+                                                                   FontSize="10.5"
+                                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                   Visibility="{Binding ShowPath, Converter={StaticResource BoolToVis}}" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="2"
+                                                               Text="2.4 MB"
+                                                               FontSize="10.5"
+                                                               VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               Visibility="{Binding ShowMeta, Converter={StaticResource BoolToVis}}" />
+                                                </Grid>
+                                            </Border>
+
+                                            <!-- Örnek normal sonuç -->
+                                            <Border CornerRadius="6"
+                                                    Background="Transparent"
+                                                    Padding="{Binding CompactRows, Converter={StaticResource PreviewCompactPadding}}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Grid.Column="0"
+                                                            Width="22" Height="22"
+                                                            CornerRadius="5"
+                                                            Margin="0,0,9,0"
+                                                            Background="{DynamicResource HoverBrush}"
+                                                            Visibility="{Binding ShowIcons, Converter={StaticResource BoolToVis}}">
+                                                        <TextBlock Text="&#xE71D;"
+                                                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                                   FontSize="12"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"
+                                                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                        <TextBlock Text="Visual Studio Code"
+                                                                   FontSize="12.5"
+                                                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                        <TextBlock Text="Uygulama"
+                                                                   FontSize="10.5"
+                                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                   Visibility="{Binding ShowPath, Converter={StaticResource BoolToVis}}" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="2"
+                                                               Text="Sabit"
+                                                               FontSize="10.5"
+                                                               VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               Visibility="{Binding ShowMeta, Converter={StaticResource BoolToVis}}" />
+                                                </Grid>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="tema sistem gece aydınlık orkide okyanus kehribar renk palet">
+                            <StackPanel>
+                                <TextBlock Text="Tema" Style="{StaticResource LabelStyle}" Margin="0,0,0,10" />
+                                <ListBox x:Name="ThemeList"
+                                         Style="{StaticResource ThemeCardListStyle}"
+                                         AutomationProperties.Name="Tema seçimi"
+                                         ItemsSource="{x:Static models:ThemePreset.All}"
+                                         SelectedValuePath="Id"
+                                         SelectedValue="{Binding Theme, Mode=TwoWay}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type models:ThemePreset}">
+                                            <Border Width="152" CornerRadius="9"
+                                                    Background="{Binding PreviewSurface}"
+                                                    BorderBrush="{Binding PreviewBorder}"
+                                                    BorderThickness="1">
+                                                <StackPanel Margin="10,10,10,9">
+                                                    <!-- mini arama barı -->
+                                                    <Border CornerRadius="5" Height="26"
+                                                            Background="{Binding PreviewBorder}"
+                                                            Opacity="0.35" />
+                                                    <Border CornerRadius="4" Height="14" Margin="0,6,0,0"
+                                                            HorizontalAlignment="Left" Width="104"
+                                                            Background="{Binding PreviewAccent}" />
+                                                    <Border CornerRadius="4" Height="8" Margin="0,5,0,0"
+                                                            HorizontalAlignment="Left" Width="78"
+                                                            Background="{Binding PreviewSubText}"
+                                                            Opacity="0.55" />
+                                                    <TextBlock Text="{Binding Name}"
+                                                               Margin="0,10,0,0"
+                                                               FontSize="12.5" FontWeight="SemiBold"
+                                                               Foreground="{Binding PreviewText}" />
+                                                    <TextBlock Text="{Binding Description}"
+                                                               FontSize="10" TextWrapping="Wrap"
+                                                               Foreground="{Binding PreviewSubText}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="arka plan efekti bulanık düz acrylic saydamlık şeffaflık">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Arka plan efekti" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Bulanık: arkadaki pencereler buzlu cam gibi görünür. Düz: net görünür." />
+                                    </StackPanel>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                    <RadioButton Style="{StaticResource PillStyle}" Content="Bulanık" GroupName="Backdrop"
+                                                 IsChecked="{Binding Backdrop, Converter={StaticResource EnumMatch}, ConverterParameter=Acrylic}" />
+                                    <RadioButton Style="{StaticResource PillStyle}" Content="Düz" GroupName="Backdrop"
+                                                 IsChecked="{Binding Backdrop, Converter={StaticResource EnumMatch}, ConverterParameter=Duz}" />
+                                </StackPanel>
+
+                                <!-- Saydamlık -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Saydamlık" Style="{StaticResource LabelStyle}" />
+                                    <Slider Grid.Column="1" Style="{StaticResource SliderStyle}" Margin="12,0"
+                                            Minimum="0" Maximum="90" TickFrequency="1" IsSnapToTickEnabled="True"
+                                            Value="{Binding Transparency, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource ValueLabelStyle}"
+                                               Text="{Binding Transparency, StringFormat=% {0}}" />
+                                </Grid>
+                                <TextBlock Style="{StaticResource SubLabelStyle}" Margin="0,8,0,0"
+                                           Text="%0 tamamen opak. Windows'un “Saydamlık efektleri” ayarından bağımsız çalışır; metin ve simgeler opak kalır." />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="boyut pencere genişliği dikey konum liste yüksekliği köşe yarıçapı yazı boyutu simge boyutu">
+                            <StackPanel>
+                                <!-- Genişlik -->
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Pencere genişliği" Style="{StaticResource LabelStyle}" />
+                                    <Slider Grid.Column="1" Style="{StaticResource SliderStyle}" Margin="12,0"
+                                            Minimum="420" Maximum="1200" TickFrequency="10" IsSnapToTickEnabled="True"
+                                            Value="{Binding WindowWidth, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource ValueLabelStyle}"
+                                               Text="{Binding WindowWidth, StringFormat={}{0:0} px}" />
+                                </Grid>
+
+                                <!-- Dikey konum -->
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Ekranın üstünden uzaklık" Style="{StaticResource LabelStyle}" />
+                                    <Slider Grid.Column="1" Style="{StaticResource SliderStyle}" Margin="12,0"
+                                            Minimum="0.02" Maximum="0.60" TickFrequency="0.01" IsSnapToTickEnabled="True"
+                                            Value="{Binding TopRatio, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource ValueLabelStyle}"
+                                               Text="{Binding TopRatio, Converter={StaticResource RatioToPercent}}" />
+                                </Grid>
+
+                                <!-- Liste yüksekliği -->
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Sonuç listesi yüksekliği" Style="{StaticResource LabelStyle}" />
+                                    <Slider Grid.Column="1" Style="{StaticResource SliderStyle}" Margin="12,0"
+                                            Minimum="120" Maximum="900" TickFrequency="12" IsSnapToTickEnabled="True"
+                                            Value="{Binding ListMaxHeight, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource ValueLabelStyle}"
+                                               Text="{Binding ListMaxHeight, StringFormat={}{0:0} px}" />
+                                </Grid>
+
+                                <!-- Köşe yarıçapı -->
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Köşe yarıçapı" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Yalnızca Acrylic dışı / eski Windows modunda geçerli." />
+                                    </StackPanel>
+                                    <Slider Grid.Column="1" Style="{StaticResource SliderStyle}" Margin="12,0"
+                                            Minimum="0" Maximum="28" TickFrequency="1" IsSnapToTickEnabled="True"
+                                            Value="{Binding CornerRadius, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource ValueLabelStyle}"
+                                               Text="{Binding CornerRadius, StringFormat={}{0:0} px}" />
+                                </Grid>
+
+                                <!-- Arama yazı boyutu -->
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Arama yazı boyutu" Style="{StaticResource LabelStyle}" />
+                                    <Slider Grid.Column="1" Style="{StaticResource SliderStyle}" Margin="12,0"
+                                            Minimum="14" Maximum="42" TickFrequency="1" IsSnapToTickEnabled="True"
+                                            Value="{Binding SearchFontSize, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource ValueLabelStyle}"
+                                               Text="{Binding SearchFontSize, StringFormat={}{0:0} px}" />
+                                </Grid>
+
+                                <!-- Sonuç yazı boyutu -->
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Sonuç yazı boyutu" Style="{StaticResource LabelStyle}" />
+                                    <Slider Grid.Column="1" Style="{StaticResource SliderStyle}" Margin="12,0"
+                                            Minimum="10" Maximum="24" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                            Value="{Binding ResultFontSize, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource ValueLabelStyle}"
+                                               Text="{Binding ResultFontSize, StringFormat={}{0:0.#} px}" />
+                                </Grid>
+
+                                <!-- İkon boyutu -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Simge boyutu" Style="{StaticResource LabelStyle}" />
+                                    <Slider Grid.Column="1" Style="{StaticResource SliderStyle}" Margin="12,0"
+                                            Minimum="16" Maximum="48" TickFrequency="2" IsSnapToTickEnabled="True"
+                                            Value="{Binding IconSize, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource ValueLabelStyle}"
+                                               Text="{Binding IconSize, StringFormat={}{0:0} px}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="simgeler dosya yolu boyut tarih sonuç sayısı sıkışık satırlar yoğunluk">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Simgeleri göster" Style="{StaticResource LabelStyle}" />
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding ShowIcons, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Dosya yolunu göster" Style="{StaticResource LabelStyle}" />
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding ShowPath, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Boyut / tarih bilgisini göster" Style="{StaticResource LabelStyle}" />
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding ShowMeta, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Sonuç sayısını göster" Style="{StaticResource LabelStyle}" />
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding ShowResultCount, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Sıkışık satırlar" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Satır aralığını daraltır; ekrana daha çok sonuç sığar." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding CompactRows, Mode=TwoWay}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="arama kutusu yazısı yer tutucu placeholder">
+                            <StackPanel>
+                                <TextBlock Text="Arama kutusu yazısı (placeholder)" Style="{StaticResource LabelStyle}" />
+                                <TextBox Margin="0,10,0,0"
+                                         Padding="12,9"
+                                         FontSize="13"
+                                         Foreground="{DynamicResource TextPrimaryBrush}"
+                                         CaretBrush="{DynamicResource AccentBrush}"
+                                         Background="{DynamicResource HoverBrush}"
+                                         BorderBrush="{DynamicResource BorderBrushSoft}"
+                                         BorderThickness="1"
+                                         AutomationProperties.Name="Arama kutusu yer tutucu metni"
+                                         Text="{Binding Placeholder, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ============ ARAMA ============ -->
+                    <StackPanel x:Name="PageSearch" Visibility="Collapsed">
+                        <StackPanel.RenderTransform>
+                            <TranslateTransform />
+                        </StackPanel.RenderTransform>
+                        <TextBlock Text="Arama" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Style="{StaticResource SectionHintStyle}"
+                                   Text="Dosyalar kendi NTFS indeksimizde aranır. Boşlukla ayrılan terimlerin hepsi dosya adında geçmelidir; ext:pdf ve *.pdf uzantı filtresi olarak çalışır." />
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="dosya indeksi arama kaynağı durum">
+                            <StackPanel>
+                                <TextBlock Text="Dosya indeksi" Style="{StaticResource LabelStyle}" />
+                                <TextBlock Style="{StaticResource SubLabelStyle}" Margin="0,3,0,10"
+                                           Text="Dosya aramasının kaynağı. Ayrıntılar ve yeniden kurma için Yönetici &amp; İndeks bölümüne bakın." />
+                                <Border CornerRadius="8" Padding="12,9"
+                                        Background="{DynamicResource HoverBrush}">
+                                    <TextBlock x:Name="EngineStatusText"
+                                               FontSize="11.5" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="bekleme debounce gösterilecek sonuç sıralama havuzu limit">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Bekleme (debounce)" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Yazmayı bıraktıktan sonra sorgunun gönderilme gecikmesi." />
+                                    </StackPanel>
+                                    <Slider Grid.Column="1" Style="{StaticResource SliderStyle}" Margin="12,0"
+                                            Minimum="0" Maximum="800" TickFrequency="10" IsSnapToTickEnabled="True"
+                                            Value="{Binding DebounceMs, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource ValueLabelStyle}"
+                                               Text="{Binding DebounceMs, StringFormat={}{0} ms}" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Gösterilecek sonuç" Style="{StaticResource LabelStyle}" />
+                                    <Slider Grid.Column="1" Style="{StaticResource SliderStyle}" Margin="12,0"
+                                            Minimum="5" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True"
+                                            Value="{Binding DisplayLimit, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource ValueLabelStyle}"
+                                               Text="{Binding DisplayLimit}" />
+                                </Grid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Sıralama havuzu" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="İndeksten çekilip yeniden sıralanan ham kayıt sayısı." />
+                                    </StackPanel>
+                                    <Slider Grid.Column="1" Style="{StaticResource SliderStyle}" Margin="12,0"
+                                            Minimum="50" Maximum="2000" TickFrequency="50" IsSnapToTickEnabled="True"
+                                            Value="{Binding FetchLimit, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource ValueLabelStyle}"
+                                               Text="{Binding FetchLimit}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="uygulama hesap makinesi akıllı sıralama esnek fuzzy arama web sistem komutları önizleme sık kullanılan sabitlenen">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Uygulamaları da ara" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Kurulu uygulamalar görünen adlarıyla aranır ve listenin en üstünde gösterilir. Store uygulamalarının diskte dosyası olmadığı için yalnızca bu yolla bulunabilirler." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding SearchApps, Mode=TwoWay}" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Hesap makinesi" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Matematik ifadeleri (2+2 · 1200*1,18 · 250-%18 · sqrt(2)) listenin en üstünde hesaplanır. Enter sonucu panoya kopyalar." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding EnableCalculator, Mode=TwoWay}" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="En fazla uygulama sonucu" Style="{StaticResource LabelStyle}" />
+                                    <Slider Grid.Column="1" Style="{StaticResource SliderStyle}" Margin="12,0"
+                                            Minimum="0" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True"
+                                            Value="{Binding AppResultLimit, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource ValueLabelStyle}"
+                                               Text="{Binding AppResultLimit}" />
+                                </Grid>
+
+                                <Border CornerRadius="8" Padding="12,9" Margin="0,0,0,12"
+                                        Background="{DynamicResource HoverBrush}">
+                                    <TextBlock x:Name="AppCatalogStatusText"
+                                               FontSize="11.5" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </Border>
+
+                                <Button Style="{StaticResource SubtleButtonStyle}"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,0,0,12"
+                                        Content="Uygulama listesini yenile"
+                                        Click="RefreshApps_Click" />
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Akıllı sıralama" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Uygulamaları ve kısayolları öne alır; WinSxS / Temp / node_modules gibi gürültüyü geriye iter." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding SmartRanking, Mode=TwoWay}" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Esnek (fuzzy) arama" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Kısaltılmış veya harf atlamalı eşleşmeleri bulur (örn. vsc → Visual Studio Code)." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding EnableFuzzySearch, Mode=TwoWay}" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Web araması ve sistem komutları" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="URL açma, 'g ...' ile Google araması ve Kilitle / Uyku / Yeniden Başlat komutları." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding EnableWebAndSystemCommands, Mode=TwoWay}" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Önizleme bölmesini göster (Alt+P)" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Seçili dosya veya görselin sağ tarafta önizlemesini ve dosya bilgilerini gösterir." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding ShowPreviewPane, Mode=TwoWay}" />
+                                </Grid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Arama boşken sık kullanılanları / sabitlenenleri göster" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Arama kutusu boş açıldığında sabitlenmiş veya sık açılan öğeleri listeler." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding ShowFrequentWhenEmpty, Mode=TwoWay}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="özel web kısayolları arama motoru url custom shortcuts">
+                            <StackPanel>
+                                <TextBlock Text="Özel web kısayolları" Style="{StaticResource LabelStyle}" />
+                                <TextBlock Style="{StaticResource SubLabelStyle}" Margin="0,3,0,10"
+                                           Text="Her satıra bir tanım yazın (ör. gh=https://github.com/search?q={q} veya yt=https://youtube.com/results?search_query={q})." />
+                                <TextBox AcceptsReturn="True"
+                                         MinHeight="78"
+                                         MaxHeight="150"
+                                         Padding="12,9"
+                                         FontSize="12.5"
+                                         TextWrapping="Wrap"
+                                         VerticalContentAlignment="Top"
+                                         VerticalScrollBarVisibility="Auto"
+                                         Foreground="{DynamicResource TextPrimaryBrush}"
+                                         CaretBrush="{DynamicResource AccentBrush}"
+                                         Background="{DynamicResource HoverBrush}"
+                                         BorderBrush="{DynamicResource BorderBrushSoft}"
+                                         BorderThickness="1"
+                                         AutomationProperties.Name="Özel web kısayolları"
+                                         Text="{Binding CustomWebShortcuts, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- v1.1 Özellikleri -->
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="v1.1 pano geçmişi cb pencere değiştirici w windows ayarları döviz kripto çevirici gruplama kategori">
+                            <StackPanel>
+                                <TextBlock Text="v1.1 Özellikleri" Style="{StaticResource LabelStyle}" Margin="0,0,0,12" />
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Pano Geçmişi (cb )" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Kopyalanan metinleri saklar; 'cb ' ile arayın ve Enter ile yapıştırın." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding EnableClipboardHistory, Mode=TwoWay}" />
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                    <Button Style="{StaticResource SubtleButtonStyle}"
+                                            Content="Pano Geçmişini Temizle"
+                                            Click="ClearClipboardHistory_Click" />
+                                    <TextBlock x:Name="ClipboardActionStatusText"
+                                               Style="{StaticResource SubLabelStyle}"
+                                               VerticalAlignment="Center"
+                                               Margin="12,0,0,0"
+                                               Visibility="Collapsed" />
+                                </StackPanel>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Açık Pencere Değiştirici (w )" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Açık uygulama pencerelerini arayıp öne getirin." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding EnableWindowSwitcher, Mode=TwoWay}" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Windows Ayarları Kataloğu" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Ağ, Ekran, Ses, Bluetooth gibi Windows Ayarları sayfalarını doğrudan açın." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding EnableWindowsSettingsSearch, Mode=TwoWay}" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Canlı Döviz &amp; Kripto Çevirici" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Örn. '100 usd try' veya '0.5 btc usd' sorgularını canlı kurla hesaplar." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding EnableCurrencyConverter, Mode=TwoWay}" />
+                                </Grid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Sonuçları Kategoriye Göre Grupla" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Arama sonuç listesinde kategori başlıkları gösterir." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding GroupResultsByCategory, Mode=TwoWay}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Metin Parçacıkları (Snippets) -->
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="metin parçacıkları snippets sn şablon tarih saat imza">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Metin Parçacıkları (sn )" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Her satıra 'keyword=Başlık|İçerik' yazın ({date}, {time}, {datetime} desteklenir)." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding EnableSnippets, Mode=TwoWay}" />
+                                </Grid>
+
+                                <TextBox x:Name="SnippetsEditorBox"
+                                         AcceptsReturn="True"
+                                         MinHeight="88"
+                                         MaxHeight="170"
+                                         Padding="12,9"
+                                         FontSize="12.5"
+                                         TextWrapping="Wrap"
+                                         VerticalContentAlignment="Top"
+                                         VerticalScrollBarVisibility="Auto"
+                                         Foreground="{DynamicResource TextPrimaryBrush}"
+                                         CaretBrush="{DynamicResource AccentBrush}"
+                                         Background="{DynamicResource HoverBrush}"
+                                         BorderBrush="{DynamicResource BorderBrushSoft}"
+                                         BorderThickness="1"
+                                         AutomationProperties.Name="Metin parçacıkları düzenleyici"
+                                         LostFocus="SnippetsEditorBox_LostFocus" />
+
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <Button Style="{StaticResource SubtleButtonStyle}"
+                                            Content="Parçacıkları Kaydet"
+                                            Click="ApplySnippets_Click" />
+                                    <TextBlock x:Name="SnippetsStatusText"
+                                               Style="{StaticResource SubLabelStyle}"
+                                               VerticalAlignment="Center"
+                                               Margin="12,0,0,0"
+                                               Visibility="Collapsed" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ============ KISAYOL ============ -->
+                    <StackPanel x:Name="PageHotkey" Visibility="Collapsed">
+                        <StackPanel.RenderTransform>
+                            <TranslateTransform />
+                        </StackPanel.RenderTransform>
+                        <TextBlock Text="Kısayol" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Style="{StaticResource SectionHintStyle}"
+                                   Text="Arama barını her yerden açan sistem geneli kısayol." />
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="genel kısayol hotkey alt space tuş kombinasyonu">
+                            <StackPanel>
+                                <TextBlock Text="Genel kısayol" Style="{StaticResource LabelStyle}" />
+                                <TextBlock Style="{StaticResource SubLabelStyle}" Margin="0,3,0,12"
+                                           Text="Değiştirmek için düğmeye tıklayın, ardından istediğiniz kombinasyonu tuşlayın. En az bir değiştirici tuş (Ctrl / Alt / Shift / Win) gerekir." />
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="HotKeyButton"
+                                            Style="{StaticResource SubtleButtonStyle}"
+                                            MinWidth="200"
+                                            Padding="18,12"
+                                            FontSize="15"
+                                            AutomationProperties.Name="Genel kısayol tuşu"
+                                            Click="HotKeyButton_Click"
+                                            Content="{Binding HotKeyDisplay}" />
+                                    <Button Style="{StaticResource SubtleButtonStyle}"
+                                            Margin="10,0,0,0"
+                                            Content="Varsayılan (Alt + Space)"
+                                            Click="ResetHotKey_Click" />
+                                </StackPanel>
+
+                                <TextBlock x:Name="HotKeyStatusText"
+                                           Style="{StaticResource SubLabelStyle}"
+                                           Margin="0,12,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ============ YÖNETİCİ & İNDEKS ============ -->
+                    <StackPanel x:Name="PageAdmin" Visibility="Collapsed">
+                        <StackPanel.RenderTransform>
+                            <TranslateTransform />
+                        </StackPanel.RenderTransform>
+                        <TextBlock Text="Yönetici &amp; İndeks" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Style="{StaticResource SectionHintStyle}"
+                                   Text="Spotlight dosya aramasını kendi NTFS indeksiyle yapar; başka bir programa ihtiyaç duymaz. Bu indeks diski ham okumayı gerektirir, ham okuma da yönetici hakkı ister." />
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="yönetici durumu admin uac yükselt">
+                            <StackPanel>
+                                <TextBlock Text="Yönetici durumu" Style="{StaticResource LabelStyle}" />
+                                <TextBlock x:Name="ElevationStatusText" Style="{StaticResource SubLabelStyle}" Margin="0,4,0,0" />
+                                <Button x:Name="ElevateButton"
+                                        Style="{StaticResource AccentButtonStyle}"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,12,0,0"
+                                        Padding="18,8"
+                                        Visibility="Collapsed"
+                                        Content="Yönetici olarak yeniden başlat"
+                                        Click="Elevate_Click" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="windows başlangıç görev zamanlayıcı uac">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Windows ile birlikte yönetici olarak başlat" Style="{StaticResource LabelStyle}" />
+                                    <TextBlock x:Name="StartupHintText" Style="{StaticResource SubLabelStyle}"
+                                               Text="Görev Zamanlayıcı'da en yüksek ayrıcalıklarla bir oturum açılış görevi oluşturulur; UAC istemi çıkmadan yönetici olarak başlar." />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                              IsChecked="{Binding StartWithWindows, Mode=TwoWay}" />
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="yerel dosya indeksi mft usn sürücüler önbellek hariç tutulan servis istatistik geçmiş">
+                            <StackPanel>
+                                <TextBlock Text="Yerel dosya indeksi" Style="{StaticResource LabelStyle}" />
+                                <TextBlock Style="{StaticResource SubLabelStyle}" Margin="0,4,0,12"
+                                           Text="NTFS ana dosya tablosu (MFT) okunup bellekte tutulur, USN journal ile canlı güncellenir. Arama normalde bu indekste yapılır." />
+
+                                <Border CornerRadius="8" Padding="12,10" Margin="0,0,0,10"
+                                        Background="{DynamicResource HoverBrush}">
+                                    <StackPanel>
+                                        <TextBlock x:Name="IndexStatusText"
+                                                   FontSize="12" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="ServiceStatusText"
+                                                   FontSize="11.5" TextWrapping="Wrap"
+                                                   Margin="0,6,0,0"
+                                                   Foreground="{DynamicResource TextTertiaryBrush}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border CornerRadius="8" Padding="12,10" Margin="0,0,0,12"
+                                        Background="{DynamicResource HoverBrush}">
+                                    <StackPanel>
+                                        <TextBlock Text="Sürücü istatistikleri"
+                                                   FontSize="11.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        <TextBlock x:Name="DriveStatsText"
+                                                   FontSize="11.5" TextWrapping="Wrap"
+                                                   Margin="0,4,0,0"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Text="İndekslenecek sürücüler" Style="{StaticResource LabelStyle}" Margin="0,0,0,8" />
+                                <WrapPanel x:Name="DrivePanel" Margin="0,0,0,14" />
+
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Açılışta otomatik kur" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Uygulama açılırken indeks arka planda kurulur; ilk kurulum birkaç saniye sürer." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding AutoBuildIndex, Mode=TwoWay}" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="İndeksi diske önbellekle" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Açılışta son indeksi diskten yükleyip yalnızca değişenleri günceller." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding EnableIndexDiskCache, Mode=TwoWay}" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Windows İndeks Servisini tercih et" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Arka plan Spotlight İndeks Servisi kuruluysa UAC istemi olmadan tam disk indeksini kullanır." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding PreferIndexService, Mode=TwoWay}" />
+                                </Grid>
+
+                                <StackPanel Margin="0,0,0,14">
+                                    <TextBlock Text="Hariç tutulan klasörler / kalıplar" Style="{StaticResource LabelStyle}" />
+                                    <TextBlock Style="{StaticResource SubLabelStyle}"
+                                               Text="Virgülle ayırın (örn. node_modules, .git, Temp)." />
+                                    <TextBox Margin="0,8,0,0"
+                                             Padding="12,9"
+                                             FontSize="13"
+                                             Foreground="{DynamicResource TextPrimaryBrush}"
+                                             CaretBrush="{DynamicResource AccentBrush}"
+                                             Background="{DynamicResource HoverBrush}"
+                                             BorderBrush="{DynamicResource BorderBrushSoft}"
+                                             BorderThickness="1"
+                                             AutomationProperties.Name="Hariç tutulan klasörler ve kalıplar"
+                                             Text="{Binding ExcludedPaths, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                                </StackPanel>
+
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button x:Name="BuildIndexButton"
+                                            Style="{StaticResource AccentButtonStyle}"
+                                            Padding="18,8"
+                                            Margin="0,0,8,8"
+                                            Content="İndeksi kur"
+                                            Click="BuildIndex_Click" />
+                                    <Button Style="{StaticResource SubtleButtonStyle}"
+                                            Margin="0,0,8,8"
+                                            Content="Durumu yenile"
+                                            Click="RefreshIndexStatus_Click" />
+                                    <Button Style="{StaticResource SubtleButtonStyle}"
+                                            Margin="0,0,8,8"
+                                            Content="Önbelleği temizle"
+                                            Click="ClearDiskCache_Click" />
+                                    <Button Style="{StaticResource SubtleButtonStyle}"
+                                            Margin="0,0,0,8"
+                                            Content="Kullanım geçmişini sıfırla"
+                                            Click="ClearUsageHistory_Click" />
+                                </WrapPanel>
+                                <TextBlock x:Name="CacheActionStatusText"
+                                           Style="{StaticResource SubLabelStyle}"
+                                           Margin="0,4,0,0"
+                                           Visibility="Collapsed" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ============ GENEL ============ -->
+                    <StackPanel x:Name="PageGeneral" Visibility="Collapsed">
+                        <StackPanel.RenderTransform>
+                            <TranslateTransform />
+                        </StackPanel.RenderTransform>
+                        <TextBlock Text="Genel" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Style="{StaticResource SectionHintStyle}"
+                                   Text="Davranış, başlangıç ve tepsi ayarları." />
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="dil language türkçe english yerelleştirme">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Dil / Language" Style="{StaticResource LabelStyle}" />
+                                    <TextBlock Style="{StaticResource SubLabelStyle}"
+                                               Text="Arayüz dilini seçin. Değişiklik anında uygulanır." />
+                                </StackPanel>
+                                <ComboBox x:Name="LanguageComboBox"
+                                          Grid.Column="1"
+                                          MinWidth="140"
+                                          VerticalAlignment="Center"
+                                          AutomationProperties.Name="Dil seçimi"
+                                          SelectionChanged="LanguageComboBox_SelectionChanged">
+                                    <ComboBoxItem Content="Türkçe" Tag="Tr" />
+                                    <ComboBoxItem Content="English" Tag="En" />
+                                </ComboBox>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="odak kaybı gizle sorgu temizle ilk sonuç tek tık güncelleme denetle">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Odak kaybında gizle" Style="{StaticResource LabelStyle}" />
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding HideOnDeactivate, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Gizlerken sorguyu temizle" Style="{StaticResource LabelStyle}" />
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding ClearQueryOnHide, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="İlk sonucu otomatik seç" Style="{StaticResource LabelStyle}" />
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding SelectFirstResult, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Tek tıkla aç" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Kapalıyken sonucu açmak için çift tıklamak gerekir." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding OpenOnSingleClick, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Başlangıçta Güncellemeleri Denetle" Style="{StaticResource LabelStyle}" />
+                                        <TextBlock Style="{StaticResource SubLabelStyle}"
+                                                   Text="Uygulama açılışında yeni sürüm varsa sistem tepsisinde bildirir." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                                  IsChecked="{Binding AutoCheckUpdates, Mode=TwoWay}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="tepsi simgesi sol tık tray">
+                            <StackPanel>
+                                <TextBlock Text="Tepsi simgesine sol tıklayınca" Style="{StaticResource LabelStyle}" Margin="0,0,0,10" />
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource PillStyle}" Content="Aramayı aç" GroupName="TrayClick"
+                                                 IsChecked="{Binding TrayLeftClick, Converter={StaticResource EnumMatch}, ConverterParameter=AramayiAc}" />
+                                    <RadioButton Style="{StaticResource PillStyle}" Content="Ayarları aç" GroupName="TrayClick"
+                                                 IsChecked="{Binding TrayLeftClick, Converter={StaticResource EnumMatch}, ConverterParameter=AyarlariAc}" />
+                                    <RadioButton Style="{StaticResource PillStyle}" Content="Hiçbir şey" GroupName="TrayClick"
+                                                 IsChecked="{Binding TrayLeftClick, Converter={StaticResource EnumMatch}, ConverterParameter=HicbirSey}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="arama durumu durum yenile">
+                            <StackPanel>
+                                <TextBlock Text="Arama durumu" Style="{StaticResource LabelStyle}" />
+                                <TextBlock x:Name="SearchStatusText" Style="{StaticResource SubLabelStyle}" Margin="0,4,0,12" />
+                                <Button Style="{StaticResource SubtleButtonStyle}"
+                                        HorizontalAlignment="Left"
+                                        Content="Durumu yenile" Click="RefreshStatus_Click" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="ayar dosyası klasör aç varsayılanlara dön sıfırla dışa aktar içe aktar yedek json">
+                            <StackPanel>
+                                <TextBlock Text="Ayar dosyası ve yedekleme" Style="{StaticResource LabelStyle}" />
+                                <TextBlock x:Name="SettingsPathText" Style="{StaticResource SubLabelStyle}" Margin="0,4,0,12" />
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource SubtleButtonStyle}"
+                                            Margin="0,0,8,8"
+                                            Content="Klasörü aç" Click="OpenSettingsFolder_Click" />
+                                    <Button Style="{StaticResource SubtleButtonStyle}"
+                                            Margin="0,0,8,8"
+                                            Content="Ayarları Dışa Aktar (.json)" Click="ExportSettings_Click" />
+                                    <Button Style="{StaticResource SubtleButtonStyle}"
+                                            Margin="0,0,8,8"
+                                            Content="Ayarları İçe Aktar (.json)" Click="ImportSettings_Click" />
+                                    <Button Style="{StaticResource SubtleButtonStyle}"
+                                            Margin="0,0,0,8"
+                                            Content="Varsayılanlara dön" Click="ResetAll_Click" />
+                                </WrapPanel>
+                                <TextBlock x:Name="BackupStatusText"
+                                           Style="{StaticResource SubLabelStyle}"
+                                           Margin="0,4,0,0"
+                                           Visibility="Collapsed" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ============ HAKKINDA & GÜNCELLENMELER ============ -->
+                    <StackPanel x:Name="PageAbout" Visibility="Collapsed">
+                        <StackPanel.RenderTransform>
+                            <TranslateTransform />
+                        </StackPanel.RenderTransform>
+                        <TextBlock Text="Hakkında &amp; Güncellemeler" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Style="{StaticResource SectionHintStyle}"
+                                   Text="Spotlight sürüm bilgisi, GitHub deposu ve uygulama güncellemeleri." />
+
+                        <Border Style="{StaticResource CardStyle}"
+                                Tag="hakkında sürüm versiyon github depo güncelleme denetle indir kur">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Mevcut sürüm" Style="{StaticResource LabelStyle}" />
+                                    <TextBlock x:Name="CurrentVersionText"
+                                               Grid.Column="1"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               Text="v1.1.0" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="GitHub deposu" Style="{StaticResource LabelStyle}" />
+                                    <TextBlock Grid.Column="1"
+                                               FontSize="12.5"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               Text="{Binding GitHubRepo}" />
+                                </Grid>
+
+                                <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <Button x:Name="CheckUpdatesButton"
+                                            Style="{StaticResource AccentButtonStyle}"
+                                            Padding="18,8"
+                                            Margin="0,0,8,0"
+                                            Content="Güncelleme Denetle"
+                                            Click="CheckUpdates_Click" />
+                                    <Button x:Name="DownloadUpdateButton"
+                                            Style="{StaticResource SubtleButtonStyle}"
+                                            Content="İndir ve Kur"
+                                            IsEnabled="False"
+                                            Visibility="Collapsed"
+                                            Click="DownloadUpdate_Click" />
+                                </WrapPanel>
+
+                                <TextBlock x:Name="UpdateStatusText"
+                                           Style="{StaticResource SubLabelStyle}"
+                                           Text="Son sürümü denetlemek için düğmeye tıklayın." />
+
+                                <ProgressBar x:Name="UpdateProgressBar"
+                                             Height="4"
+                                             Minimum="0"
+                                             Maximum="1"
+                                             Margin="0,10,0,0"
+                                             Visibility="Collapsed" />
+
+                                <Border x:Name="ReleaseNotesContainer"
+                                        CornerRadius="8"
+                                        Padding="12,10"
+                                        Margin="0,12,0,0"
+                                        Background="{DynamicResource HoverBrush}"
+                                        Visibility="Collapsed">
+                                    <StackPanel>
+                                        <TextBlock Text="Sürüm Notları"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Margin="0,0,0,6"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        <TextBlock x:Name="ReleaseNotesText"
+                                                   FontSize="11.5"
+                                                   TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- ===================== Alt çubuk ===================== -->
+        <Border Grid.Row="2" BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource SeparatorBrush}"
+                Padding="20,12">
+            <Grid>
+                <TextBlock VerticalAlignment="Center"
+                           FontSize="11.5"
+                           Foreground="{DynamicResource TextTertiaryBrush}"
+                           Text="Değişiklikler anında uygulanır ve otomatik kaydedilir." />
+                <Button HorizontalAlignment="Right"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Padding="22,8"
+                        Content="Kapat"
+                        Click="Close_Click" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

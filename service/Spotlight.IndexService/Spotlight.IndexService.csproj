@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Spotlight.IndexService</AssemblyName>
+    <RootNamespace>Spotlight.IndexService</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Services\TextFold.cs" Link="Shared\TextFold.cs" />
+    <Compile Include="..\..\Services\Indexing\FileRecord.cs" Link="Shared\FileRecord.cs" />
+    <Compile Include="..\..\Services\Indexing\NtfsInterop.cs" Link="Shared\NtfsInterop.cs" />
+    <Compile Include="..\..\Services\Indexing\VolumeIndex.cs" Link="Shared\VolumeIndex.cs" />
+    <Compile Include="..\..\Services\Indexing\VolumeIndexer.cs" Link="Shared\VolumeIndexer.cs" />
+    <Compile Include="..\..\Services\Indexing\IndexIpcProtocol.cs" Link="Shared\IndexIpcProtocol.cs" />
+  </ItemGroup>
+
+</Project>

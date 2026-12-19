@@ -1,0 +1,95 @@
+{
+  "projectVersion": 3,
+  "manifest": {
+    "schemaVersion": 1,
+    "product": {
+      "name": "Spotlight",
+      "publisher": "Spotlight",
+      "version": "1.1.0",
+      "productCode": "9b6f4e1a-7c3d-4a8e-9f21-5d8c3e1b4a67",
+      "description": "Windows için hızlı NTFS dosya, uygulama ve hesap makinesi başlatıcısı",
+      "iconAssetName": "app.ico",
+      "uninstallIconAssetName": "uninstall.ico"
+    },
+    "install": {
+      "defaultInstallPath": "{ProgramFiles}\\Spotlight",
+      "allowUserPathChange": true,
+      "mainExecutable": "Spotlight.exe",
+      "scope": "PerMachine",
+      "architecture": "X64",
+      "registerInAddRemovePrograms": true,
+      "createUninstaller": true,
+      "createUninstallShortcut": true,
+      "offerRunAfterInstall": true,
+      "requiredDiskBytes": 0,
+      "allowOverwriteExisting": true,
+      "allowPortableMode": false
+    },
+    "shortcuts": {
+      "offerDesktopShortcut": true,
+      "desktopShortcutDefaultChecked": true,
+      "offerStartMenuShortcut": true,
+      "startMenuShortcutDefaultChecked": true
+    },
+    "license": {
+      "assetName": "license.txt",
+      "format": "PlainText",
+      "requireAcceptance": true
+    },
+    "ui": {
+      "accentColor": "#0A84FF",
+      "language": "tr",
+      "theme": {
+        "windowBackground": "#FFFFFF",
+        "headerBackground": "#0A84FF",
+        "headerTitleColor": "#FFFFFF",
+        "headerSubtitleColor": "#DCEBFA",
+        "bodyTextColor": "#202020",
+        "mutedTextColor": "#6B6B6B",
+        "footerBackground": "#F5F5F5",
+        "separatorColor": "#E2E2E2",
+        "accentColor": "#0A84FF",
+        "primaryButtonBackground": "#0A84FF",
+        "primaryButtonForeground": "#FFFFFF",
+        "secondaryButtonBackground": "#FFFFFF",
+        "secondaryButtonForeground": "#303030",
+        "headerImageFit": "Cover",
+        "headerImageOverlay": true,
+        "headerOverlayOpacity": 35,
+        "fullBackgroundImageFit": "Cover",
+        "fullBackgroundOverlayOpacity": 30,
+        "transparentChrome": true,
+        "backgroundImageFit": "Cover",
+        "titleFontFamily": "Segoe UI Semibold",
+        "titleFontSize": 17,
+        "titleBold": true,
+        "bodyFontFamily": "Segoe UI",
+        "bodyFontSize": 9.75,
+        "windowWidth": 760,
+        "windowHeight": 560,
+        "headerHeight": 150,
+        "buttonStyle": "Flat",
+        "buttonCornerRadius": 4,
+        "buttonHeight": 34,
+        "buttonWidth": 112,
+        "showHeaderIcon": true
+      },
+      "screenshots": []
+    },
+    "payload": {
+      "compression": "Deflate",
+      "fileCount": 0,
+      "uncompressedBytes": 0
+    }
+  },
+  "sourceDirectory": "D:\\Project\\Spotlight\\artifacts\\publish\\win-x64",
+  "engineTemplatePath": "D:\\SetupBuilder\\artifacts\\dagitim\\SetupBuilder\\InstallerEngine.exe",
+  "outputSetupPath": "D:\\Project\\Spotlight\\artifacts\\Spotlight-Setup-1.1.0.exe",
+  "iconSourcePath": "D:\\Project\\Spotlight\\Resources\\spotlight.ico",
+  "uninstallIconSourcePath": "D:\\SetupBuilder\\artifacts\\dagitim\\SetupBuilder\\uninstall.ico",
+  "setupIconSourcePath": "D:\\Project\\Spotlight\\Resources\\spotlight.ico",
+  "licenseSourcePath": "D:\\Project\\Spotlight\\LICENSE",
+  "screenshots": [],
+  "themeImages": {},
+  "excludePatterns": "*.pdb\n*.xml"
+}

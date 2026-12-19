@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Sadece System.Windows.Forms.NotifyIcon (tray) icin. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Spotlight</AssemblyName>
+    <RootNamespace>Spotlight</RootNamespace>
+    <!-- Ham NTFS birim okumasi ve kabuk arayuzleri icin x64. -->
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- .exe dosyasinin Explorer'da gorunen simgesi -->
+    <ApplicationIcon>Resources\spotlight.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>tr;en</SatelliteResourceLanguages>
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
+    <Product>Spotlight</Product>
+    <Company>Spotlight</Company>
+    <Description>Windows için hızlı NTFS dosya, uygulama ve hesap makinesi başlatıcısı</Description>
+    <Copyright>Copyright © 2026</Copyright>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**;installer\**;artifacts\**;service\**</DefaultItemExcludes>
+    <!-- WFAC010 / WFO0003: WinForms yalnizca NotifyIcon icin kullanilir; WPF High-DPI (permonitorv2) app.manifest uzerinden yonetilir. -->
+    <NoWarn>$(NoWarn);WFAC010;WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- UseWindowsForms, System.Windows.Forms'u implicit using olarak ekler ve
+         Application / KeyEventArgs gibi tipler WPF ile cakisir. Kaldiriyoruz;
+         WinForms tiplerine "Forms." takma adiyla erisiyoruz (App.xaml.cs). -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Ayni .ico WPF kaynagi olarak da gomulur; sistem tepsisi simgesi buradan
+         dogru boyutta (16/20/24 px) yuklenir. -->
+    <Resource Include="Resources\spotlight.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Spotlight.Tests" />
+  </ItemGroup>
+
+</Project>

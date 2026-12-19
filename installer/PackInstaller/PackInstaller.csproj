@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="SetupBuilder.Core">
+      <HintPath>D:\SetupBuilder\src\SetupBuilder.Core\bin\Release\net10.0\SetupBuilder.Core.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

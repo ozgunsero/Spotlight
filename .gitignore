@@ -1,0 +1,16 @@
+# Build outputs
+bin/
+obj/
+artifacts/
+
+# IDE & user-specific files
+.vs/
+*.user
+*.suo
+
+# Test outputs
+TestResults/
+
+# Temporary & runtime log files
+*.tmp
+crash.log

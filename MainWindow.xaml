@@ -1,0 +1,323 @@
+<Window x:Class="Spotlight.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:Spotlight.Models"
+        xmlns:conv="clr-namespace:Spotlight.Converters"
+        Title="Spotlight"
+        Icon="Resources/spotlight.ico"
+        Width="{Binding WindowWidth, Source={x:Static models:AppSettings.Current}, Mode=OneWay}"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowStartupLocation="Manual"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        FontFamily="Segoe UI Variable Display, Segoe UI">
+
+    <Border x:Name="RootBorder"
+            CornerRadius="12"
+            Background="{DynamicResource SurfaceBrush}"
+            BorderBrush="{DynamicResource BorderBrushSoft}"
+            BorderThickness="1"
+            SnapsToDevicePixels="True">
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- ================= Arama satiri ================= -->
+            <Grid Grid.Row="0" Height="{DynamicResource SearchRowHeight}" Margin="20,0,16,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="&#xE721;"
+                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                           FontSize="22"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,14,0" />
+
+                <Grid Grid.Column="1">
+                    <TextBlock x:Name="PlaceholderText"
+                               Text="{Binding Placeholder, Source={x:Static models:AppSettings.Current}}"
+                               FontSize="{DynamicResource SearchFontSize}"
+                               FontWeight="Light"
+                               Foreground="{DynamicResource TextTertiaryBrush}"
+                               VerticalAlignment="Center"
+                               IsHitTestVisible="False" />
+
+                    <TextBox x:Name="SearchBox"
+                             AutomationProperties.Name="Arama kutusu"
+                             Style="{StaticResource SearchTextBoxStyle}"
+                             TextChanged="SearchBox_TextChanged"
+                             PreviewKeyDown="SearchBox_PreviewKeyDown" />
+                </Grid>
+
+                <TextBlock x:Name="CountText"
+                           Grid.Column="2"
+                           VerticalAlignment="Center"
+                           Margin="12,0,4,0"
+                           FontSize="12"
+                           Foreground="{DynamicResource TextTertiaryBrush}"
+                           Visibility="{Binding ShowResultCount, Source={x:Static models:AppSettings.Current}, Converter={StaticResource BoolToVis}}" />
+            </Grid>
+
+            <!-- ================= Ayirici ================= -->
+            <Border x:Name="Separator"
+                    Grid.Row="1"
+                    Height="1"
+                    Background="{DynamicResource SeparatorBrush}"
+                    Visibility="Collapsed" />
+
+            <!-- ================= Sonuclar + Onizleme ================= -->
+            <Grid x:Name="ResultsArea"
+                  Grid.Row="2"
+                  Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <ListBox x:Name="ResultsList"
+                         Grid.Column="0"
+                         AutomationProperties.Name="Arama sonuçları"
+                         Style="{StaticResource ResultListStyle}"
+                         MaxHeight="{Binding ListMaxHeight, Source={x:Static models:AppSettings.Current}}"
+                         Margin="0,6,0,6"
+                         MouseDoubleClick="ResultsList_MouseDoubleClick"
+                         PreviewMouseLeftButtonUp="ResultsList_PreviewMouseLeftButtonUp"
+                         SelectionChanged="ResultsList_SelectionChanged"
+                         ContextMenuOpening="ResultsList_ContextMenuOpening">
+                    <ListBox.ContextMenu>
+                        <ContextMenu Background="{DynamicResource SurfaceOpaqueBrush}"
+                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                     BorderBrush="{DynamicResource BorderBrushSoft}"
+                                     BorderThickness="1">
+                            <MenuItem x:Name="MenuOpen" Header="Aç" Click="MenuOpen_Click" />
+                            <MenuItem x:Name="MenuRunAsAdmin" Header="Yönetici olarak çalıştır" Click="MenuRunAsAdmin_Click" />
+                            <MenuItem x:Name="MenuReveal" Header="Klasörde göster" Click="MenuReveal_Click" />
+                            <MenuItem x:Name="MenuTerminal" Header="Terminal'de aç" Click="MenuTerminal_Click" />
+                            <Separator />
+                            <MenuItem x:Name="MenuTogglePin" Header="Sabitle / Sabitlemeyi Kaldır" Click="MenuTogglePin_Click" />
+                            <MenuItem x:Name="MenuDeleteClipboard" Header="Pano kaydını sil" Click="MenuDeleteClipboard_Click" Visibility="Collapsed" />
+                            <MenuItem x:Name="MenuCopyPath" Header="Yolu kopyala (Ctrl+Shift+C)" Click="MenuCopyPath_Click" />
+                            <MenuItem x:Name="MenuProperties" Header="Özellikler" Click="MenuProperties_Click" />
+                        </ContextMenu>
+                    </ListBox.ContextMenu>
+                    <ListBox.Resources>
+                        <Style TargetType="ScrollBar" BasedOn="{StaticResource SlimScrollBarStyle}" />
+                    </ListBox.Resources>
+
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type models:SearchResultItem}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Category}"
+                                           Visibility="{Binding ShowCategoryHeader, Converter={StaticResource BoolToVis}}"
+                                           FontSize="10.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextTertiaryBrush}"
+                                           Opacity="0.68"
+                                           Margin="8,6,8,2" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <Grid Grid.Column="0"
+                                      Width="{DynamicResource ResultIconSize}"
+                                      Height="{DynamicResource ResultIconSize}"
+                                      Margin="0,0,14,0"
+                                      VerticalAlignment="Center"
+                                      Visibility="{Binding ShowIcons, Source={x:Static models:AppSettings.Current}, Converter={StaticResource BoolToVis}}">
+
+                                    <Image Source="{Binding Icon}"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+
+                                    <Border Width="22"
+                                            Height="22"
+                                            CornerRadius="6"
+                                            BorderThickness="1"
+                                            BorderBrush="{DynamicResource BorderBrushSoft}"
+                                            Background="{Binding PreviewColorHex, TargetNullValue=Transparent, FallbackValue=Transparent}"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Visibility="{Binding HasColorPreview, Converter={StaticResource BoolToVis}}" />
+
+                                    <!-- Hesaplama, web eylemi veya sistem komutunun diskte dosyasi yok;
+                                         simgeyi sistem ikon yazi tipinden ciziyoruz. -->
+                                    <TextBlock x:Name="ActionGlyph"
+                                               Text="{Binding DisplayGlyph}"
+                                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                               FontSize="22"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               Visibility="{Binding HasActionGlyph, Converter={StaticResource BoolToVis}}" />
+                                </Grid>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock conv:HighlightTextBehavior.Text="{Binding FileName}"
+                                               conv:HighlightTextBehavior.Query="{Binding Text, ElementName=SearchBox}"
+                                               ToolTip="{Binding FileName}"
+                                               FontSize="{DynamicResource ResultFontSize}"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Directory}"
+                                               ToolTip="{Binding FullPath}"
+                                               FontSize="{DynamicResource ResultPathFontSize}"
+                                               Margin="0,2,0,0"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Visibility="{Binding ShowPath, Source={x:Static models:AppSettings.Current}, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2"
+                                            Orientation="Horizontal"
+                                            VerticalAlignment="Center"
+                                            Margin="14,0,4,0">
+                                    <TextBlock Text="&#xE718;"
+                                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                               FontSize="11"
+                                               Margin="0,0,6,0"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               ToolTip="Sabitlendi"
+                                               Visibility="{Binding IsPinned, Converter={StaticResource BoolToVis}}" />
+                                    <TextBlock Text="{Binding Meta}"
+                                               FontSize="11"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextTertiaryBrush}"
+                                               Visibility="{Binding ShowMeta, Source={x:Static models:AppSettings.Current}, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+                            </Grid>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- ================= Quick Look onizleme paneli ================= -->
+                <Border x:Name="PreviewPane"
+                        Grid.Column="1"
+                        Width="270"
+                        MaxHeight="{Binding ListMaxHeight, Source={x:Static models:AppSettings.Current}}"
+                        Visibility="Collapsed"
+                        BorderThickness="1,0,0,0"
+                        BorderBrush="{DynamicResource SeparatorBrush}"
+                        Padding="14,12">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <ScrollViewer.Resources>
+                            <Style TargetType="ScrollBar" BasedOn="{StaticResource SlimScrollBarStyle}" />
+                        </ScrollViewer.Resources>
+                        <StackPanel>
+                            <Image x:Name="PreviewImage"
+                                   MaxHeight="180"
+                                   Stretch="Uniform"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,0,0,10"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   Visibility="Collapsed" />
+
+                            <Border x:Name="PreviewColorSwatch"
+                                    Height="72"
+                                    CornerRadius="8"
+                                    BorderThickness="1"
+                                    BorderBrush="{DynamicResource BorderBrushSoft}"
+                                    Margin="0,0,0,10"
+                                    Visibility="Collapsed" />
+
+                            <TextBlock x:Name="PreviewTitle"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       TextWrapping="Wrap" />
+
+                            <TextBlock x:Name="PreviewSubtitle"
+                                       FontSize="11.5"
+                                       Margin="0,3,0,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+
+                            <Border x:Name="PreviewDivider"
+                                    Height="1"
+                                    Background="{DynamicResource SeparatorBrush}"
+                                    Margin="0,10,0,10"
+                                    Visibility="Collapsed" />
+
+                            <RichTextBox x:Name="PreviewRichText"
+                                         IsReadOnly="True"
+                                         IsDocumentEnabled="False"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         Padding="0"
+                                         FontFamily="Consolas, Segoe UI"
+                                         FontSize="12"
+                                         Foreground="{DynamicResource TextPrimaryBrush}"
+                                         VerticalScrollBarVisibility="Auto"
+                                         HorizontalScrollBarVisibility="Disabled"
+                                         Visibility="Collapsed" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <!-- ================= Baglamsal eylem cubugu ================= -->
+            <Border x:Name="ActionFooter"
+                    Grid.Row="3"
+                    Visibility="Collapsed"
+                    BorderThickness="0,1,0,0"
+                    BorderBrush="{DynamicResource SeparatorBrush}"
+                    Padding="20,7">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="ActionHintText"
+                               Grid.Column="0"
+                               FontSize="11.5"
+                               Foreground="{DynamicResource TextTertiaryBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+
+                    <TextBlock Grid.Column="1"
+                               Text="Alt+P: Önizleme"
+                               FontSize="11.5"
+                               Margin="12,0,0,0"
+                               Foreground="{DynamicResource TextTertiaryBrush}"
+                               VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <!-- ================= Durum / ipucu satiri ================= -->
+            <Border x:Name="StatusBar"
+                    Grid.Row="4"
+                    Visibility="Collapsed"
+                    BorderThickness="0,1,0,0"
+                    BorderBrush="{DynamicResource SeparatorBrush}"
+                    Padding="20,9">
+                <TextBlock x:Name="StatusText"
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+            </Border>
+        </Grid>
+    </Border>
+</Window>

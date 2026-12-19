@@ -1,0 +1,36 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <sys:String x:Key="Str_AppTitle">Spotlight</sys:String>
+    <sys:String x:Key="Str_SettingsTitle">Spotlight Settings</sys:String>
+
+    <sys:String x:Key="Str_Nav_Appearance">Appearance</sys:String>
+    <sys:String x:Key="Str_Nav_Search">Search</sys:String>
+    <sys:String x:Key="Str_Nav_HotKey">Shortcut</sys:String>
+    <sys:String x:Key="Str_Nav_Index">Index</sys:String>
+    <sys:String x:Key="Str_Nav_General">General</sys:String>
+    <sys:String x:Key="Str_Nav_About">About</sys:String>
+
+    <sys:String x:Key="Str_CheckUpdates">Check for Updates</sys:String>
+    <sys:String x:Key="Str_DownloadInstall">Download &amp; Install</sys:String>
+    <sys:String x:Key="Str_ExportSettings">Export Settings</sys:String>
+    <sys:String x:Key="Str_ImportSettings">Import Settings</sys:String>
+    <sys:String x:Key="Str_ResetDefaults">Reset to Defaults</sys:String>
+    <sys:String x:Key="Str_Save">Save</sys:String>
+    <sys:String x:Key="Str_Close">Close</sys:String>
+
+    <sys:String x:Key="Str_PreviewToggle">Toggle Preview</sys:String>
+    <sys:String x:Key="Str_CopyPath">Copy Path</sys:String>
+    <sys:String x:Key="Str_OpenLocation">Open File Location</sys:String>
+    <sys:String x:Key="Str_RunAsAdmin">Run as Administrator</sys:String>
+    <sys:String x:Key="Str_PinItem">Pin</sys:String>
+    <sys:String x:Key="Str_UnpinItem">Unpin</sys:String>
+
+    <sys:String x:Key="Str_LanguageLabel">Language</sys:String>
+    <sys:String x:Key="Str_UpdateChecking">Checking for updates…</sys:String>
+    <sys:String x:Key="Str_UpdateUpToDate">Spotlight is up to date.</sys:String>
+    <sys:String x:Key="Str_UpdateAvailable">Update available</sys:String>
+    <sys:String x:Key="Str_UpdateError">Failed to check for updates</sys:String>
+
+</ResourceDictionary>
