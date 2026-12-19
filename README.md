@@ -6,6 +6,22 @@ Windows 10/11 (x64) için geliştirilmiş, WPF (.NET 10) tabanlı hızlı **NTFS
 
 ---
 
+## Ekran Görüntüleri
+
+| Görünüm & Canlı Önizleme (Gece) | Görünüm & Canlı Önizleme (Aydınlık) |
+| --- | --- |
+| ![Görünüm Gece](docs/screenshots/settings-appearance-dark.png) | ![Görünüm Aydınlık](docs/screenshots/settings-appearance-light.png) |
+
+| Arama & v1.1 Özellikleri | Yönetici & NTFS İndeks |
+| --- | --- |
+| ![Arama Ayarları](docs/screenshots/settings-search.png) | ![Yönetici ve İndeks](docs/screenshots/settings-index.png) |
+
+### Hakkında, Güncellemeler & Lisans
+
+![Hakkında ve Güncellemeler](docs/screenshots/settings-about.png)
+
+---
+
 ## Özellikler
 
 - **NTFS MFT + Canlı USN Journal İndeksleme**: Sabit NTFS birimlerinin Master File Table (MFT) kayıtlarını doğrudan belleğe alır (`struct-of-arrays` düzeni ile düşük bellek ve GC yükü). Arka planda 5 saniyede bir USN Journal değişikliklerini okuyarak indeksi güncel tutar.
