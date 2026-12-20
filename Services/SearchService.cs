@@ -160,8 +160,7 @@ public sealed class SearchService
             ct.ThrowIfCancellationRequested();
 
             List<FileRecord> raw = await Task
-                .Run(() => LocalIndexService.Instance.Search(
-                    query, FetchLimit, ct, EnableSmartRanking, exclusions, S.EnableFuzzySearch), ct)
+                .Run(() => SearchFilesAndFolders(query, parsed, exclusions, ct), ct)
                 .ConfigureAwait(false);
 
             if (raw.Count > 0)
@@ -426,6 +425,68 @@ public sealed class SearchService
             .ToList();
     }
 
+    /// <summary>Sonuclarda klasorlere ayrilan en fazla yer.</summary>
+    private int MaxFolderResults => Math.Max(3, DisplayLimit / 4);
+
+    /// <summary>
+    /// Dosya aramasina ek olarak yalnizca klasorleri arar ve sonuclari birlestirir.
+    /// Klasorler dosyalarla ayni havuzda yarisinca (.exe/.lnk bonuslari, ayni adli
+    /// cok sayida dosya) ilk sonuclara giremiyordu; ayri sorgu bunu garanti eder.
+    /// </summary>
+    private List<FileRecord> SearchFilesAndFolders(
+        string query, ParsedQuery parsed, IReadOnlyList<string> exclusions, CancellationToken ct)
+    {
+        List<FileRecord> raw = LocalIndexService.Instance.Search(
+            query, FetchLimit, ct, EnableSmartRanking, exclusions, S.EnableFuzzySearch);
+
+        // "file:" / "folder:" ya da uzanti filtresi varsa kullanicinin istegi aynen uygulanir.
+        if (parsed.OnlyFiles || parsed.OnlyFolders || parsed.Extensions.Length > 0 || parsed.IncludeTerms.Length == 0)
+            return raw;
+
+        ct.ThrowIfCancellationRequested();
+
+        List<FileRecord> folders = LocalIndexService.Instance.Search(
+            query + " folder:", MaxFolderResults * 4, ct, EnableSmartRanking, exclusions, enableFuzzy: false);
+
+        if (folders.Count == 0)
+            return raw;
+
+        var seen = new HashSet<string>(raw.Count + folders.Count, StringComparer.OrdinalIgnoreCase);
+        foreach (FileRecord record in raw)
+            seen.Add(record.FullPath);
+
+        foreach (FileRecord folder in folders)
+        {
+            if (seen.Add(folder.FullPath))
+                raw.Add(folder);
+        }
+
+        return raw;
+    }
+
+    /// <summary>
+    /// Adinda tum arama terimleri gecen klasorleri ayri bir grup olarak one alir
+    /// (en fazla <see cref="MaxFolderResults"/>), ardindan dosyalar gelir; kalan
+    /// (yalnizca yolda ya da bulanik eslesen) klasorler sona eklenir. Her grup kendi
+    /// icinde puan sirasini korur.
+    /// </summary>
+    private IEnumerable<FileRecord> GroupFoldersFirst(IEnumerable<FileRecord> ordered, string[] foldedTerms)
+    {
+        List<FileRecord> all = ordered.ToList();
+        List<FileRecord> topFolders = all
+            .Where(r => r.IsFolder && foldedTerms.All(term => TextFold.Contains(r.FileName, term)))
+            .Take(MaxFolderResults)
+            .ToList();
+        if (topFolders.Count == 0)
+            return all;
+
+        var topSet = new HashSet<string>(topFolders.Select(r => r.FullPath), StringComparer.OrdinalIgnoreCase);
+
+        return topFolders
+            .Concat(all.Where(r => !r.IsFolder))
+            .Concat(all.Where(r => r.IsFolder && !topSet.Contains(r.FullPath)));
+    }
+
     private List<SearchResultItem> RankAndDescribe(List<FileRecord> raw, string query, ParsedQuery parsed, CancellationToken ct)
     {
         IEnumerable<FileRecord> ordered = raw;
@@ -442,6 +503,8 @@ public sealed class SearchService
                 .ThenBy(x => x.Item.FileName, StringComparer.OrdinalIgnoreCase)
                 .Select(x => x.Item);
         }
+
+        ordered = GroupFoldersFirst(ordered, parsed.IncludeTerms);
 
         bool hasMetaFilters = parsed.HasMetadataFilters;
         bool readMeta = S.ShowMeta || hasMetaFilters;

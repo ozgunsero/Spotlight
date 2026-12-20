@@ -1392,7 +1392,7 @@
                                                        FontSize="11.5"
                                                        FontWeight="SemiBold"
                                                        Foreground="{DynamicResource OnAccentBrush}"
-                                                       Text="v1.2.0" />
+                                                       Text="v1.2.1" />
                                         </Border>
                                     </StackPanel>
 
