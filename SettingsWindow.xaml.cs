@@ -1130,6 +1130,12 @@ public partial class SettingsWindow : Window
             {
                 UseShellExecute = true
             });
+
+            // Kurulum calisan Spotlight.exe'nin uzerine yazamaz: setup acildiktan
+            // sonra uygulama tamamen kapanir. (UAC iptal edilirse Process.Start
+            // hata firlatir ve uygulama acik kalir.)
+            UpdateStatusText.Text = "Kurulum başlatıldı, Spotlight kapatılıyor…";
+            ((App)Application.Current).ExitForUpdate();
         }
         catch (Exception ex)
         {

@@ -230,6 +230,26 @@ public partial class App : Application
         LogCrash("TaskScheduler", e.Exception);
     }
 
+    /// <summary>
+    /// Guncelleme kurulumu baslatildiktan sonra uygulamayi tamamen kapatir ki
+    /// kurulum Spotlight.exe ve dosyalarinin uzerine yazabilsin.
+    /// </summary>
+    internal void ExitForUpdate()
+    {
+        // Normal kapanis bir sebeple takilirsa (on plan thread'i vb.) surec yine
+        // de birkac saniye icinde sonlanir; kurulum kilitli dosyada beklemez.
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+            Environment.Exit(0);
+        });
+
+        if (_window is not null)
+            _window.ShutdownForReal();
+        else
+            Shutdown();
+    }
+
     private void OnSessionEnding(object sender, SessionEndingCancelEventArgs e)
     {
         LocalIndexService.Instance.SaveCacheIfDirty();
