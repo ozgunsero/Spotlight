@@ -192,11 +192,11 @@ public sealed class AppSettings : INotifyPropertyChanged
     // =====================================================================
 
     private bool _autoBuildIndex = true;
-    /// <summary>Uygulama acilirken NTFS dosya indeksi arka planda kurulsun mu?</summary>
+    /// <summary>Uygulama acilirken dosya indeksi arka planda kurulsun mu?</summary>
     public bool AutoBuildIndex { get => _autoBuildIndex; set => Set(ref _autoBuildIndex, value); }
 
     private string _indexDrives = "";
-    /// <summary>Indekslenecek surucu harfleri, virgulle: "C,D". Bos = tum NTFS birimleri.</summary>
+    /// <summary>Indekslenecek surucu harfleri, virgulle: "C,D". Bos = tum birimler (NTFS, exFAT, FAT32...).</summary>
     public string IndexDrives { get => _indexDrives; set => Set(ref _indexDrives, value ?? ""); }
 
     private string _excludedPaths = "";

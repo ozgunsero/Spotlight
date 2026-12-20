@@ -520,11 +520,11 @@ public partial class SettingsWindow : Window
 
         HashSet<char> selected = ParseDriveSetting();
 
-        foreach (char drive in LocalIndexService.DetectNtfsDrives())
+        foreach (char drive in LocalIndexService.DetectIndexableDrives())
         {
             var box = new CheckBox
             {
-                Content = drive + ":",
+                Content = DriveDetection.GetFormat(drive) is { } format ? $"{drive}: ({format})" : drive + ":",
                 Tag = drive,
                 Margin = new Thickness(0, 0, 16, 0),
                 VerticalAlignment = VerticalAlignment.Center,
@@ -543,7 +543,7 @@ public partial class SettingsWindow : Window
         {
             DrivePanel.Children.Add(new TextBlock
             {
-                Text = "NTFS sürücü bulunamadı.",
+                Text = "İndekslenebilir sürücü bulunamadı.",
                 Style = (Style)FindResource("SubLabelStyle")
             });
         }
@@ -573,7 +573,7 @@ public partial class SettingsWindow : Window
             .Select(box => (char)box.Tag!)
             .ToList();
 
-        return chosen.Count > 0 ? chosen : LocalIndexService.DetectNtfsDrives();
+        return chosen.Count > 0 ? chosen : LocalIndexService.DetectIndexableDrives();
     }
 
     private void Elevate_Click(object sender, RoutedEventArgs e)
@@ -756,7 +756,7 @@ public partial class SettingsWindow : Window
 
             ElevationStatusText.Text = elevated
                 ? "Yönetici olarak çalışıyor — ham disk okuma ve indeks kurma açık."
-                : "Yönetici olarak çalışmıyor — yalnızca kullanıcı klasörleri taranır. Tam disk NTFS indeksi için yönetici olarak yeniden başlatın.";
+                : "Yönetici olarak çalışmıyor — NTFS sürücülerde yalnızca kullanıcı klasörleri taranır (exFAT/FAT32 sürücüler yine tam indekslenir). Tam NTFS indeksi için yönetici olarak yeniden başlatın.";
 
             if (ElevateButton is not null)
                 ElevateButton.Visibility = elevated ? Visibility.Collapsed : Visibility.Visible;

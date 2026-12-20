@@ -5,9 +5,9 @@
     "product": {
       "name": "Spotlight",
       "publisher": "Spotlight",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "productCode": "9b6f4e1a-7c3d-4a8e-9f21-5d8c3e1b4a67",
-      "description": "Windows için hızlı NTFS dosya, uygulama ve hesap makinesi başlatıcısı",
+      "description": "Windows için hızlı dosya (NTFS, exFAT, FAT32...), uygulama ve hesap makinesi başlatıcısı",
       "iconAssetName": "app.ico",
       "uninstallIconAssetName": "uninstall.ico"
     },
@@ -83,10 +83,10 @@
     }
   },
   "sourceDirectory": "D:\\Project\\Spotlight\\artifacts\\publish\\win-x64",
-  "engineTemplatePath": "D:\\SetupBuilder\\artifacts\\dagitim\\SetupBuilder\\InstallerEngine.exe",
-  "outputSetupPath": "D:\\Project\\Spotlight\\artifacts\\Spotlight-Setup-1.1.0.exe",
+  "engineTemplatePath": "D:\\Project\\SetupBuilder\\artifacts\\builder\\InstallerEngine.exe",
+  "outputSetupPath": "D:\\Project\\Spotlight\\artifacts\\Spotlight-Setup-1.2.0.exe",
   "iconSourcePath": "D:\\Project\\Spotlight\\Resources\\spotlight.ico",
-  "uninstallIconSourcePath": "D:\\SetupBuilder\\artifacts\\dagitim\\SetupBuilder\\uninstall.ico",
+  "uninstallIconSourcePath": "D:\\Project\\SetupBuilder\\assets\\uninstall.ico",
   "setupIconSourcePath": "D:\\Project\\Spotlight\\Resources\\spotlight.ico",
   "licenseSourcePath": "D:\\Project\\Spotlight\\LICENSE",
   "screenshots": [],

@@ -11,7 +11,7 @@ $serviceScriptsDir = 'D:\Project\Spotlight\service'
 $publishDir = 'D:\Project\Spotlight\artifacts\publish\win-x64'
 $servicePublishDir = Join-Path $publishDir 'service'
 $packInstallerProject = 'D:\Project\Spotlight\installer\PackInstaller\PackInstaller.csproj'
-$setupOutputPath = 'D:\Project\Spotlight\artifacts\Spotlight-Setup-1.1.0.exe'
+$setupOutputPath = 'D:\Project\Spotlight\artifacts\Spotlight-Setup-1.2.0.exe'
 
 function Resolve-SignTool {
     $cmd = Get-Command signtool.exe -ErrorAction SilentlyContinue

@@ -20,6 +20,8 @@
     <Compile Include="..\..\Services\Indexing\NtfsInterop.cs" Link="Shared\NtfsInterop.cs" />
     <Compile Include="..\..\Services\Indexing\VolumeIndex.cs" Link="Shared\VolumeIndex.cs" />
     <Compile Include="..\..\Services\Indexing\VolumeIndexer.cs" Link="Shared\VolumeIndexer.cs" />
+    <Compile Include="..\..\Services\Indexing\DirectoryVolumeIndexer.cs" Link="Shared\DirectoryVolumeIndexer.cs" />
+    <Compile Include="..\..\Services\Indexing\DriveDetection.cs" Link="Shared\DriveDetection.cs" />
     <Compile Include="..\..\Services\Indexing\IndexIpcProtocol.cs" Link="Shared\IndexIpcProtocol.cs" />
   </ItemGroup>
 

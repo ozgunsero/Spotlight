@@ -95,7 +95,9 @@ internal sealed class IndexServiceEngine : IDisposable
     private sealed class VolumeState
     {
         public required char Drive { get; init; }
-        public required VolumeIndex Index { get; init; }
+        public required VolumeIndex Index { get; set; }
+        public bool IsNtfs { get; init; } = true;
+        public DirectoryVolumeWatcher? Watcher { get; init; }
         public ulong JournalId { get; set; }
         public long NextUsn { get; set; }
         public bool JournalWarningActive { get; set; }
@@ -174,6 +176,7 @@ internal sealed class IndexServiceEngine : IDisposable
         {
             _journalTimer?.Dispose();
             _journalTimer = null;
+            foreach (VolumeState v in _volumes) v.Watcher?.Dispose();
         }
 
         lock (_ctsSync)
@@ -197,28 +200,6 @@ internal sealed class IndexServiceEngine : IDisposable
     // =====================================================================
     //  Indeks kurma & USN journal
     // =====================================================================
-
-    private static List<char> DetectNtfsDrives()
-    {
-        var drives = new List<char>();
-
-        foreach (DriveInfo drive in DriveInfo.GetDrives())
-        {
-            try
-            {
-                if (drive.DriveType != DriveType.Fixed || !drive.IsReady) continue;
-                if (!string.Equals(drive.DriveFormat, "NTFS", StringComparison.OrdinalIgnoreCase)) continue;
-
-                drives.Add(char.ToUpperInvariant(drive.Name[0]));
-            }
-            catch
-            {
-                // Hazir olmayan birim: atla.
-            }
-        }
-
-        return drives;
-    }
 
     private async Task RebuildAsync(CancellationToken serviceCt)
     {
@@ -304,7 +285,7 @@ internal sealed class IndexServiceEngine : IDisposable
         Log(_statusText);
 
         var stopwatch = Stopwatch.StartNew();
-        List<char> drives = DetectNtfsDrives();
+        List<char> drives = DriveDetection.DetectIndexableDrives();
         var built = new List<VolumeState>(drives.Count);
         int total = 0;
 
@@ -313,21 +294,48 @@ internal sealed class IndexServiceEngine : IDisposable
             token.ThrowIfCancellationRequested();
 
             char captured = drive;
-            VolumeIndexResult result = await Task.Run(
-                () => VolumeIndexer.Build(captured, token,
-                    progress => _statusText = $"{captured}: indeksleniyor — {total + progress:N0} kayıt"),
-                token).ConfigureAwait(false);
+            DirectoryVolumeWatcher? watcher = DriveDetection.IsNtfs(captured)
+                ? null
+                : new DirectoryVolumeWatcher(captured, startDirty: false);
+
+            VolumeIndexResult result;
+            bool isNtfs;
+            try
+            {
+                (result, isNtfs) = await Task.Run(
+                    () => AnyVolumeIndexer.Build(captured, token,
+                        progress => _statusText = $"{captured}: indeksleniyor — {total + progress:N0} kayıt"),
+                    token).ConfigureAwait(false);
+            }
+            catch
+            {
+                watcher?.Dispose();
+                foreach (VolumeState v in built) v.Watcher?.Dispose();
+                throw;
+            }
+
+            if (isNtfs && watcher is not null)
+            {
+                watcher.Dispose();
+                watcher = null;
+            }
 
             if (result.Error != IndexError.None || result.Index is null)
             {
+                watcher?.Dispose();
                 Log($"{captured}: indekslenemedi ({result.Error}).");
                 continue;
             }
+
+            if (!isNtfs)
+                watcher ??= new DirectoryVolumeWatcher(captured, startDirty: true);
 
             built.Add(new VolumeState
             {
                 Drive = captured,
                 Index = result.Index,
+                IsNtfs = isNtfs,
+                Watcher = watcher,
                 JournalId = result.JournalId,
                 NextUsn = result.NextUsn
             });
@@ -340,7 +348,7 @@ internal sealed class IndexServiceEngine : IDisposable
         if (built.Count == 0)
         {
             _ready = false;
-            _statusText = "NTFS birimi indekslenemedi.";
+            _statusText = "Hiçbir birim indekslenemedi.";
             Log(_statusText);
             return;
         }
@@ -349,8 +357,13 @@ internal sealed class IndexServiceEngine : IDisposable
 
         lock (_sync)
         {
-            if (_disposed) return;
+            if (_disposed)
+            {
+                foreach (VolumeState v in built) v.Watcher?.Dispose();
+                return;
+            }
 
+            foreach (VolumeState old in _volumes) old.Watcher?.Dispose();
             _volumes.Clear();
             _volumes.AddRange(built);
             _totalFiles = total;
@@ -385,6 +398,32 @@ internal sealed class IndexServiceEngine : IDisposable
         }
     }
 
+    private static void RefreshDirectoryVolume(VolumeState volume)
+    {
+        if (volume.Watcher is not { } watcher || !watcher.ShouldRescan())
+            return;
+
+        watcher.BeginRescan();
+
+        try
+        {
+            VolumeIndexResult result = DirectoryVolumeIndexer.Build(volume.Drive, CancellationToken.None);
+            if (result.Error != IndexError.None || result.Index is null)
+            {
+                volume.JournalWarningActive = true;
+                watcher.RescanFailed();
+                return;
+            }
+
+            volume.Index = result.Index;
+            volume.JournalWarningActive = false;
+        }
+        catch
+        {
+            watcher.RescanFailed();
+        }
+    }
+
     private void RefreshFromJournal()
     {
         if (_disposed || !_ready || Interlocked.CompareExchange(ref _refreshingJournal, 1, 0) != 0)
@@ -404,6 +443,12 @@ internal sealed class IndexServiceEngine : IDisposable
             foreach (VolumeState volume in snapshot)
             {
                 if (_disposed || !_ready) return;
+
+                if (!volume.IsNtfs)
+                {
+                    RefreshDirectoryVolume(volume);
+                    continue;
+                }
 
                 try
                 {

@@ -1,8 +1,8 @@
 # Spotlight
 
-![Version](https://img.shields.io/badge/version-v1.1.0-0A84FF)
+![Version](https://img.shields.io/badge/version-v1.2.0-0A84FF)
 
-Windows 10/11 (x64) için geliştirilmiş, WPF (.NET 10) tabanlı hızlı **NTFS MFT dosya, uygulama ve hesap makinesi başlatıcısı** (`v1.1.0`).
+Windows 10/11 (x64) için geliştirilmiş, WPF (.NET 10) tabanlı hızlı **dosya (NTFS, exFAT, FAT32...), uygulama ve hesap makinesi başlatıcısı** (`v1.2.0`).
 
 ---
 
@@ -25,6 +25,7 @@ Windows 10/11 (x64) için geliştirilmiş, WPF (.NET 10) tabanlı hızlı **NTFS
 ## Özellikler
 
 - **NTFS MFT + Canlı USN Journal İndeksleme**: Sabit NTFS birimlerinin Master File Table (MFT) kayıtlarını doğrudan belleğe alır (`struct-of-arrays` düzeni ile düşük bellek ve GC yükü). Arka planda 5 saniyede bir USN Journal değişikliklerini okuyarak indeksi güncel tutar.
+- **exFAT, FAT32 ve Diğer Dosya Sistemleri (v1.2)**: NTFS dışındaki tüm sabit ve çıkarılabilir birimler (exFAT, FAT32, ReFS, UDF...) klasör taramasıyla tam indekslenir; değişiklikler `FileSystemWatcher` ile izlenip birim arka planda yeniden taranır. Yönetici yetkisi gerektirmez. Ayarlar'daki sürücü listesinde her sürücünün dosya sistemi gösterilir.
 - **Yönetici Olmadan Yedek Mod (`FallbackFileIndex`)**: Ham NTFS disk okuması için gereken yönetici yetkisi yoksa otomatik olarak kullanıcı klasörlerini (en fazla 150.000 kayıt) tarayan salt-okunur yedek indekse geçer.
 - **Yükseltilmemiş Başlatma (`UnelevatedLauncher`)**: Spotlight yönetici haklarıyla çalışsa bile başlatılan dosya, klasör ve uygulamaları Explorer masaüstü kabuğu (`IShellWindows` / `IShellDispatch2.ShellExecute`) üzerinden normal kullanıcı haklarına düşürerek açar.
 - **Kurulu + Store/UWP Uygulama Arama (`AppCatalog`)**: Başlat menüsü kısayolları ile Microsoft Store / UWP uygulamalarını (`shell:AppsFolder\...`) dosya indeksinden bağımsız olarak önbellekten ve canlı katalogdan arar; indeks kurulurken bile uygulama sonuçları anında listelenir.
@@ -113,7 +114,7 @@ dotnet publish -p:PublishProfile=win-x64
 
 ### Kurulum Paketi Oluşturma
 
-Komut satırı betiği ile (`Spotlight.exe` ve isteğe bağlı `service/` Windows Hizmeti dosyalarını paketler; çıktı `artifacts\Spotlight-Setup-1.1.0.exe` olur):
+Komut satırı betiği ile (`Spotlight.exe` ve isteğe bağlı `service/` Windows Hizmeti dosyalarını paketler; çıktı `artifacts\Spotlight-Setup-1.2.0.exe` olur):
 
 ```powershell
 .\installer\build-installer.ps1

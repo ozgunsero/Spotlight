@@ -18,23 +18,28 @@ public readonly record struct VolumeStat(char Drive, int FileCount, long Approxi
 /// <summary>
 /// Uygulamanin dosya indeksi.
 ///
-/// Tum NTFS birimlerinin MFT kayitlari bellege alinir; arama bu bellek indeksinde
-/// yapilir. Ham birim okumasi YONETICI hakki gerektirir; hak yoksa durum
-/// <see cref="IndexState.YetkiYok"/> olur.
+/// NTFS birimlerinin MFT kayitlari, diger dosya sistemlerinin (exFAT, FAT32,
+/// ReFS...) ise klasor taramasi sonucu bellege alinir; arama bu bellek indeksinde
+/// yapilir. Ham NTFS okumasi YONETICI hakki gerektirir; hak yoksa kullanici
+/// klasorleri yedek modda taranir (NTFS olmayan birimler yine tam indekslenir).
 /// </summary>
 public sealed class LocalIndexService : IDisposable
 {
     private sealed class VolumeState
     {
         public required char Drive { get; init; }
-        public required VolumeIndex Index { get; init; }
+        public required VolumeIndex Index { get; set; }
+
+        /// <summary>true: MFT/USN ile; false: klasor taramasi + izleyici ile (exFAT, FAT32...).</summary>
+        public bool IsNtfs { get; init; } = true;
+        public DirectoryVolumeWatcher? Watcher { get; init; }
         public ulong JournalId { get; set; }
         public long NextUsn { get; set; }
         public bool JournalWarningActive { get; set; }
     }
 
     private const uint CacheMagic = 0x58444953;
-    private const int CacheVersion = 1;
+    private const int CacheVersion = 2;
     private const int DirtyJournalFlushThreshold = 200;
 
     private readonly List<VolumeState> _volumes = new();
@@ -153,32 +158,15 @@ public sealed class LocalIndexService : IDisposable
     //  Kurma
     // =====================================================================
 
-    /// <summary>Sistemdeki tum sabit NTFS birimlerinin surucu harfleri.</summary>
-    public static IReadOnlyList<char> DetectNtfsDrives()
-    {
-        var drives = new List<char>();
-
-        foreach (DriveInfo drive in DriveInfo.GetDrives())
-        {
-            try
-            {
-                if (drive.DriveType != DriveType.Fixed || !drive.IsReady) continue;
-                if (!string.Equals(drive.DriveFormat, "NTFS", StringComparison.OrdinalIgnoreCase)) continue;
-
-                drives.Add(char.ToUpperInvariant(drive.Name[0]));
-            }
-            catch
-            {
-                // Hazir olmayan birim: atla.
-            }
-        }
-
-        return drives;
-    }
+    /// <summary>
+    /// Indekslenebilecek tum sabit ve cikarilabilir birimlerin surucu harfleri
+    /// (NTFS, exFAT, FAT32, ReFS... Windows'un okuyabildigi her dosya sistemi).
+    /// </summary>
+    public static IReadOnlyList<char> DetectIndexableDrives() => DriveDetection.DetectIndexableDrives();
 
     public async Task BuildAsync(IReadOnlyList<char> drives, CancellationToken ct = default)
     {
-        await RunExclusiveBuildAsync(token => BuildNtfsOrFallbackAsync(drives, token), ct).ConfigureAwait(false);
+        await RunExclusiveBuildAsync(token => BuildVolumesOrFallbackAsync(drives, token), ct).ConfigureAwait(false);
     }
 
     public async Task BuildFallbackAsync(CancellationToken ct = default)
@@ -186,7 +174,7 @@ public sealed class LocalIndexService : IDisposable
         if (TryConnectIndexService())
             return;
 
-        await RunExclusiveBuildAsync(token => BuildFallbackCore(Stopwatch.StartNew(), token), ct).ConfigureAwait(false);
+        await RunExclusiveBuildAsync(token => BuildFallbackCore(Stopwatch.StartNew(), token, []), ct).ConfigureAwait(false);
     }
 
     private async Task RunExclusiveBuildAsync(Func<CancellationToken, Task> buildAction, CancellationToken ct)
@@ -258,52 +246,84 @@ public sealed class LocalIndexService : IDisposable
         }
     }
 
-    private async Task BuildNtfsOrFallbackAsync(IReadOnlyList<char> drives, CancellationToken token)
+    private async Task BuildVolumesOrFallbackAsync(IReadOnlyList<char> drives, CancellationToken token)
     {
         SetState(IndexState.Kuruluyor, "İndeks kuruluyor…");
         var stopwatch = Stopwatch.StartNew();
 
         var built = new List<VolumeState>();
         int total = 0;
-        IndexError worstError = IndexError.None;
+        bool ntfsBuilt = false;
+        bool ntfsAccessDenied = false;
 
-        foreach (char drive in drives)
+        try
         {
-            token.ThrowIfCancellationRequested();
-
-            char captured = drive;
-            VolumeIndexResult result = await Task.Run(
-                () => VolumeIndexer.Build(captured, token,
-                    progress => SetState(IndexState.Kuruluyor,
-                        $"{captured}: indeksleniyor — {total + progress:N0} kayıt")),
-                token).ConfigureAwait(false);
-
-            if (result.Error != IndexError.None || result.Index is null)
+            foreach (char drive in drives)
             {
-                if (worstError == IndexError.None || result.Error == IndexError.AccessDenied)
-                    worstError = result.Error;
-                continue;
+                token.ThrowIfCancellationRequested();
+
+                char captured = char.ToUpperInvariant(drive);
+
+                // NTFS olmayan birimde izleyici taramadan ONCE baslatilir; tarama
+                // sirasinda olan degisiklikler kacmaz (birim yeniden taranir).
+                DirectoryVolumeWatcher? watcher = DriveDetection.IsNtfs(captured)
+                    ? null
+                    : new DirectoryVolumeWatcher(captured, startDirty: false);
+
+                (VolumeIndexResult result, bool isNtfs) = await Task.Run(
+                    () => AnyVolumeIndexer.Build(captured, token,
+                        progress => SetState(IndexState.Kuruluyor,
+                            $"{captured}: indeksleniyor — {total + progress:N0} kayıt")),
+                    token).ConfigureAwait(false);
+
+                if (isNtfs && watcher is not null)
+                {
+                    watcher.Dispose();
+                    watcher = null;
+                }
+
+                if (result.Error != IndexError.None || result.Index is null)
+                {
+                    watcher?.Dispose();
+                    if (isNtfs && result.Error == IndexError.AccessDenied)
+                        ntfsAccessDenied = true;
+                    continue;
+                }
+
+                if (!isNtfs)
+                    watcher ??= new DirectoryVolumeWatcher(captured, startDirty: true);
+                else
+                    ntfsBuilt = true;
+
+                built.Add(new VolumeState
+                {
+                    Drive = captured,
+                    Index = result.Index,
+                    IsNtfs = isNtfs,
+                    Watcher = watcher,
+                    JournalId = result.JournalId,
+                    NextUsn = result.NextUsn
+                });
+
+                total += result.Index.Count;
             }
+        }
+        catch
+        {
+            DisposeWatchers(built);
+            throw;
+        }
 
-            built.Add(new VolumeState
-            {
-                Drive = captured,
-                Index = result.Index,
-                JournalId = result.JournalId,
-                NextUsn = result.NextUsn
-            });
-
-            total += result.Index.Count;
+        if (ntfsAccessDenied && !ntfsBuilt)
+        {
+            // Yonetici hakki yok: NTFS icin kullanici klasorleri yedek modda
+            // taranir; NTFS olmayan birimler tam indeksle kalir.
+            await BuildFallbackCore(stopwatch, token, built).ConfigureAwait(false);
+            return;
         }
 
         if (built.Count == 0)
         {
-            if (worstError == IndexError.AccessDenied)
-            {
-                await BuildFallbackCore(stopwatch, token).ConfigureAwait(false);
-                return;
-            }
-
             stopwatch.Stop();
             if (!_disposed)
                 SetState(IndexState.Hata, "İndeks kurulamadı.");
@@ -316,12 +336,15 @@ public sealed class LocalIndexService : IDisposable
 
         lock (_sync)
         {
-            if (_disposed) return;
+            if (_disposed)
+            {
+                DisposeWatchers(built);
+                return;
+            }
 
             _usingIndexService = false;
             _fallbackIndex = null;
-            _volumes.Clear();
-            _volumes.AddRange(built);
+            ReplaceVolumes(built);
 
             _totalFiles = total;
             Interlocked.Exchange(ref _approximateBytes, approxBytes);
@@ -341,42 +364,83 @@ public sealed class LocalIndexService : IDisposable
         SaveCacheToDisk(built);
     }
 
-    private async Task BuildFallbackCore(Stopwatch stopwatch, CancellationToken token)
+    private async Task BuildFallbackCore(Stopwatch stopwatch, CancellationToken token, IReadOnlyList<VolumeState> extraVolumes)
     {
         if (!stopwatch.IsRunning)
             stopwatch.Start();
 
         SetState(IndexState.Kuruluyor, "Kullanıcı klasörleri taranıyor…");
 
-        FallbackFileIndex fallback = await Task.Run(
-            () => FallbackFileIndex.Build(token,
-                progress => SetState(IndexState.Kuruluyor,
-                    $"Kullanıcı klasörleri taranıyor — {progress:N0} kayıt")),
-            token).ConfigureAwait(false);
+        FallbackFileIndex fallback;
+        try
+        {
+            fallback = await Task.Run(
+                () => FallbackFileIndex.Build(token,
+                    progress => SetState(IndexState.Kuruluyor,
+                        $"Kullanıcı klasörleri taranıyor — {progress:N0} kayıt")),
+                token).ConfigureAwait(false);
+        }
+        catch
+        {
+            DisposeWatchers(extraVolumes);
+            throw;
+        }
 
         stopwatch.Stop();
 
+        int volumeFiles = extraVolumes.Sum(v => v.Index.Count);
+        long approxBytes = extraVolumes.Sum(v => v.Index.ApproximateBytes);
+
         lock (_sync)
         {
-            if (_disposed) return;
+            if (_disposed)
+            {
+                DisposeWatchers(extraVolumes);
+                return;
+            }
 
             _journalTimer?.Change(Timeout.Infinite, Timeout.Infinite);
             _usingIndexService = false;
-            _volumes.Clear();
+            ReplaceVolumes(extraVolumes);
             _fallbackIndex = fallback;
 
-            _totalFiles = fallback.Count;
-            Interlocked.Exchange(ref _approximateBytes, 0);
+            _totalFiles = fallback.Count + volumeFiles;
+            Interlocked.Exchange(ref _approximateBytes, approxBytes);
         }
 
         Interlocked.Exchange(ref _builtAtTicks, DateTime.Now.Ticks);
         Interlocked.Exchange(ref _buildDurationTicks, stopwatch.Elapsed.Ticks);
 
-        string readyText = $"{fallback.Count:N0} kayıt (kullanıcı klasörleri · yedek mod · " +
-            $"{stopwatch.Elapsed.TotalSeconds:0.0} sn)";
+        string volumePart = extraVolumes.Count > 0
+            ? $" + {volumeFiles:N0} kayıt ({string.Join(", ", extraVolumes.Select(v => v.Drive + ":"))})"
+            : string.Empty;
+        string readyText = $"{fallback.Count:N0} kayıt (kullanıcı klasörleri · yedek mod){volumePart} · " +
+            $"{stopwatch.Elapsed.TotalSeconds:0.0} sn";
         _baseReadyStatus = readyText;
 
         SetState(IndexState.Hazir, readyText);
+
+        if (extraVolumes.Count > 0)
+            StartJournalTimer();
+    }
+
+    /// <summary>_sync kilidi altinda cagrilir; artik kullanilmayan izleyicileri kapatir.</summary>
+    private void ReplaceVolumes(IReadOnlyList<VolumeState> next)
+    {
+        foreach (VolumeState old in _volumes)
+        {
+            if (!next.Contains(old))
+                old.Watcher?.Dispose();
+        }
+
+        _volumes.Clear();
+        _volumes.AddRange(next);
+    }
+
+    private static void DisposeWatchers(IEnumerable<VolumeState> volumes)
+    {
+        foreach (VolumeState volume in volumes)
+            volume.Watcher?.Dispose();
     }
 
     // =====================================================================
@@ -411,6 +475,7 @@ public sealed class LocalIndexService : IDisposable
                 foreach (VolumeState volume in built)
                 {
                     writer.Write((ushort)volume.Drive);
+                    writer.Write(volume.IsNtfs);
                     writer.Write(volume.JournalId);
                     writer.Write(volume.NextUsn);
                     volume.Index.WriteTo(writer);
@@ -527,6 +592,7 @@ public sealed class LocalIndexService : IDisposable
                 for (int i = 0; i < volumeCount; i++)
                 {
                     char drive = char.ToUpperInvariant((char)reader.ReadUInt16());
+                    bool isNtfs = reader.ReadBoolean();
                     ulong journalId = reader.ReadUInt64();
                     long nextUsn = reader.ReadInt64();
                     VolumeIndex index = VolumeIndex.ReadFrom(reader);
@@ -538,6 +604,7 @@ public sealed class LocalIndexService : IDisposable
                     {
                         Drive = drive,
                         Index = index,
+                        IsNtfs = isNtfs,
                         JournalId = journalId,
                         NextUsn = nextUsn
                     });
@@ -550,17 +617,35 @@ public sealed class LocalIndexService : IDisposable
             if (!cachedSet.SetEquals(expectedSet))
                 return false;
 
+            // NTFS olmayan birimlerin uygulama kapaliyken degisip degismedigi
+            // bilinemez: izleyici "kirli" baslar, birim arka planda yeniden taranir.
+            for (int i = 0; i < loaded.Count; i++)
+            {
+                VolumeState v = loaded[i];
+                if (v.IsNtfs) continue;
+
+                loaded[i] = new VolumeState
+                {
+                    Drive = v.Drive,
+                    Index = v.Index,
+                    IsNtfs = false,
+                    Watcher = new DirectoryVolumeWatcher(v.Drive, startDirty: true)
+                };
+            }
+
             stopwatch.Stop();
 
             lock (_sync)
             {
                 if (_disposed)
+                {
+                    DisposeWatchers(loaded);
                     return false;
+                }
 
                 _usingIndexService = false;
                 _fallbackIndex = null;
-                _volumes.Clear();
-                _volumes.AddRange(loaded);
+                ReplaceVolumes(loaded);
 
                 _totalFiles = total;
                 Interlocked.Exchange(ref _approximateBytes, approxBytes);
@@ -608,7 +693,7 @@ public sealed class LocalIndexService : IDisposable
         bool needsRebuild;
         lock (_sync)
         {
-            needsRebuild = !_disposed && _volumes.Any(v => v.JournalWarningActive);
+            needsRebuild = !_disposed && _volumes.Any(v => v.IsNtfs && v.JournalWarningActive);
         }
 
         if (needsRebuild)
@@ -640,7 +725,7 @@ public sealed class LocalIndexService : IDisposable
     /// <summary>Son okumadan bu yana olusan dosya degisikliklerini indekse isler.</summary>
     public void RefreshFromJournal()
     {
-        if (_disposed || _fallbackIndex is not null || Interlocked.CompareExchange(ref _refreshingJournal, 1, 0) != 0)
+        if (_disposed || Interlocked.CompareExchange(ref _refreshingJournal, 1, 0) != 0)
             return;
 
         try
@@ -648,7 +733,7 @@ public sealed class LocalIndexService : IDisposable
             VolumeState[] snapshot;
             lock (_sync)
             {
-                if (_disposed || _fallbackIndex is not null || State != IndexState.Hazir) return;
+                if (_disposed || State != IndexState.Hazir) return;
                 snapshot = _volumes.ToArray();
             }
 
@@ -657,6 +742,12 @@ public sealed class LocalIndexService : IDisposable
             foreach (VolumeState volume in snapshot)
             {
                 if (_disposed || State != IndexState.Hazir) return;
+
+                if (!volume.IsNtfs)
+                {
+                    RefreshDirectoryVolume(volume);
+                    continue;
+                }
 
                 try
                 {
@@ -700,6 +791,9 @@ public sealed class LocalIndexService : IDisposable
                     approxBytes += volume.Index.ApproximateBytes;
                 }
 
+                if (_fallbackIndex is { } fallbackIndex)
+                    totalFiles += fallbackIndex.Count;
+
                 _totalFiles = totalFiles;
                 Interlocked.Exchange(ref _approximateBytes, approxBytes);
             }
@@ -719,6 +813,38 @@ public sealed class LocalIndexService : IDisposable
         finally
         {
             Volatile.Write(ref _refreshingJournal, 0);
+        }
+    }
+
+    /// <summary>
+    /// NTFS olmayan birim: izleyici degisiklik bildirdiyse ve degisiklikler
+    /// durulduysa birimi yeniden tarar ve indeksi degistirir.
+    /// </summary>
+    private void RefreshDirectoryVolume(VolumeState volume)
+    {
+        if (volume.Watcher is not { } watcher || !watcher.ShouldRescan())
+            return;
+
+        watcher.BeginRescan();
+
+        try
+        {
+            VolumeIndexResult result = DirectoryVolumeIndexer.Build(volume.Drive, CancellationToken.None);
+            if (result.Error != IndexError.None || result.Index is null)
+            {
+                // Birim cikarilmis olabilir: eski veriyle devam.
+                volume.JournalWarningActive = true;
+                watcher.RescanFailed();
+                return;
+            }
+
+            volume.Index = result.Index;
+            volume.JournalWarningActive = false;
+            Interlocked.Add(ref _dirtyJournalChanges, DirtyJournalFlushThreshold);
+        }
+        catch
+        {
+            watcher.RescanFailed();
         }
     }
 
@@ -778,7 +904,30 @@ public sealed class LocalIndexService : IDisposable
             int fetchLimit = hasPostFilters ? Math.Min(limit * 4, 4096) : limit;
             List<FileRecord> fallbackHits = fallback.Search(
                 parsed.IncludeTerms, singleExtension, fetchLimit, NameScore, smartRanking, ct, excludedPaths, enableFuzzy);
-            return FilterRecords(fallbackHits, parsed, limit);
+
+            VolumeState[] extraVolumes;
+            lock (_sync) extraVolumes = _volumes.ToArray();
+
+            if (extraVolumes.Length == 0)
+                return FilterRecords(fallbackHits, parsed, limit);
+
+            // Yedek mod + NTFS olmayan birimler: sonuclar ad puanina gore birlestirilir.
+            var merged = new List<(FileRecord Record, int Score)>(fallbackHits.Count);
+            foreach (FileRecord record in fallbackHits)
+                merged.Add((record, NameScore(record.FileName, parsed.IncludeTerms)));
+
+            foreach (VolumeState volume in extraVolumes)
+            {
+                ct.ThrowIfCancellationRequested();
+                merged.AddRange(volume.Index.SearchTop(
+                    parsed.IncludeTerms, singleExtension, fetchLimit, NameScore, ct, excludedPaths,
+                    enableFuzzy, parsed.ExcludeTerms, parsed.OnlyFolders, parsed.OnlyFiles));
+            }
+
+            IEnumerable<(FileRecord Record, int Score)> ordered = smartRanking
+                ? merged.OrderByDescending(x => x.Score)
+                : merged;
+            return FilterRecords(ordered.Select(x => x.Record).ToList(), parsed, limit);
         }
 
         VolumeState[] snapshot;
@@ -954,6 +1103,7 @@ public sealed class LocalIndexService : IDisposable
             _journalTimer?.Dispose();
             _journalTimer = null;
             _fallbackIndex = null;
+            DisposeWatchers(_volumes);
         }
 
         lock (_ctsSync)

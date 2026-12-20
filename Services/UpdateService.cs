@@ -19,7 +19,7 @@ public sealed record UpdateCheckResult(
 /// </summary>
 public static class UpdateService
 {
-    private const string UserAgentHeader = "Spotlight/1.1.0";
+    private const string UserAgentHeader = "Spotlight/1.2.0";
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
 
     private static readonly HttpClient HttpClient = new();

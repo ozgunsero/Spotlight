@@ -200,7 +200,7 @@ public partial class MainWindow : Window
             ElevationService.IsElevated &&
             string.IsNullOrWhiteSpace(AppSettings.Current.IndexDrives))
         {
-            _ = Task.Run(() => LocalIndexService.Instance.BuildAsync(LocalIndexService.DetectNtfsDrives()));
+            _ = Task.Run(() => LocalIndexService.Instance.BuildAsync(LocalIndexService.DetectIndexableDrives()));
         }
     }
 

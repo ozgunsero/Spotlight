@@ -295,7 +295,7 @@ public partial class App : Application
             .Select(part => char.ToUpperInvariant(part[0]))
             .ToList();
 
-        return chosen.Count > 0 ? chosen : LocalIndexService.DetectNtfsDrives();
+        return chosen.Count > 0 ? chosen : LocalIndexService.DetectIndexableDrives();
     }
 
     // =====================================================================
