@@ -1,8 +1,8 @@
 # Spotlight
 
-![Version](https://img.shields.io/badge/version-v1.2.1-0A84FF)
+![Version](https://img.shields.io/badge/version-v1.2.2-0A84FF)
 
-Windows 10/11 (x64) için geliştirilmiş, WPF (.NET 10) tabanlı hızlı **dosya (NTFS, exFAT, FAT32...), uygulama ve hesap makinesi başlatıcısı** (`v1.2.1`).
+Windows 10/11 (x64) için geliştirilmiş, WPF (.NET 10) tabanlı hızlı **dosya (NTFS, exFAT, FAT32...), uygulama ve hesap makinesi başlatıcısı** (`v1.2.2`).
 
 ---
 
@@ -114,7 +114,7 @@ dotnet publish -p:PublishProfile=win-x64
 
 ### Kurulum Paketi Oluşturma
 
-Komut satırı betiği ile (`Spotlight.exe` ve isteğe bağlı `service/` Windows Hizmeti dosyalarını paketler; çıktı `artifacts\Spotlight-Setup-1.2.1.exe` olur):
+Komut satırı betiği ile (`Spotlight.exe` ve isteğe bağlı `service/` Windows Hizmeti dosyalarını paketler; çıktı `artifacts\Spotlight-Setup-1.2.2.exe` olur):
 
 ```powershell
 .\installer\build-installer.ps1

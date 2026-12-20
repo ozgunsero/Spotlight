@@ -91,10 +91,12 @@ internal static class NtfsInterop
     [StructLayout(LayoutKind.Sequential)]
     internal struct BY_HANDLE_FILE_INFORMATION
     {
+        // FILETIME iki adet 32 bitlik alandir (4 bayt hizali). long kullanmak
+        // 8 bayt hizalama ekleyip sonraki tum alanlari kaydirir (kok FRN yanlis okunur).
         public uint FileAttributes;
-        public long CreationTime;
-        public long LastAccessTime;
-        public long LastWriteTime;
+        public uint CreationTimeLow, CreationTimeHigh;
+        public uint LastAccessTimeLow, LastAccessTimeHigh;
+        public uint LastWriteTimeLow, LastWriteTimeHigh;
         public uint VolumeSerialNumber;
         public uint FileSizeHigh;
         public uint FileSizeLow;

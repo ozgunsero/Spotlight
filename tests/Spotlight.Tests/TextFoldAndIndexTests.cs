@@ -190,3 +190,19 @@ public sealed class TextFoldAndIndexTests
         Assert.Equal("Günlük_Rapor.pdf", limitedHits[0].FileName);
     }
 }
+
+public class NtfsRootFrnTests
+{
+    [Fact]
+    public void RootFrn_OfNtfsSystemDrive_HasRecordNumberFive()
+    {
+        char drive = char.ToUpperInvariant(Environment.GetFolderPath(Environment.SpecialFolder.Windows)[0]);
+        if (!Spotlight.Services.Indexing.DriveDetection.IsNtfs(drive))
+            return;
+
+        ulong root = Spotlight.Services.Indexing.NtfsInterop.GetRootFileReferenceNumber(drive);
+
+        // NTFS kok klasoru her zaman MFT kayit numarasi 5'tir.
+        Assert.Equal(5UL, root & 0x0000FFFFFFFFFFFFUL);
+    }
+}

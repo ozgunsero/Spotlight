@@ -5,7 +5,7 @@
     "product": {
       "name": "Spotlight",
       "publisher": "Spotlight",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "productCode": "9b6f4e1a-7c3d-4a8e-9f21-5d8c3e1b4a67",
       "description": "Windows için hızlı dosya (NTFS, exFAT, FAT32...), uygulama ve hesap makinesi başlatıcısı",
       "iconAssetName": "app.ico",
@@ -84,7 +84,7 @@
   },
   "sourceDirectory": "D:\\Project\\Spotlight\\artifacts\\publish\\win-x64",
   "engineTemplatePath": "D:\\Project\\SetupBuilder\\artifacts\\builder\\InstallerEngine.exe",
-  "outputSetupPath": "D:\\Project\\Spotlight\\artifacts\\Spotlight-Setup-1.2.1.exe",
+  "outputSetupPath": "D:\\Project\\Spotlight\\artifacts\\Spotlight-Setup-1.2.2.exe",
   "iconSourcePath": "D:\\Project\\Spotlight\\Resources\\spotlight.ico",
   "uninstallIconSourcePath": "D:\\Project\\SetupBuilder\\assets\\uninstall.ico",
   "setupIconSourcePath": "D:\\Project\\Spotlight\\Resources\\spotlight.ico",

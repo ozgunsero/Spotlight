@@ -39,7 +39,7 @@ public sealed class LocalIndexService : IDisposable
     }
 
     private const uint CacheMagic = 0x58444953;
-    private const int CacheVersion = 2;
+    private const int CacheVersion = 3; // 3: NTFS kok FRN duzeltmesi (eski onbellek yeniden kurulur)
     private const int DirtyJournalFlushThreshold = 200;
 
     private readonly List<VolumeState> _volumes = new();
